@@ -1,18 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark-mode">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
     <title>railays</title>
-    <script>
-      // Set the theme before the first paint so a dark page does not flash light.
-      try {
-        var saved = localStorage.getItem("railays.theme");
-        var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-        if (dark) document.documentElement.classList.add("dark-mode");
-      } catch (e) {}
-    </script>
   </head>
   <body>
     <div id="root"></div>

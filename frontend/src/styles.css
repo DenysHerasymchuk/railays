@@ -1,29 +1,22 @@
 @import "./styles/globals.css";
 
-/*
- * Palette: deep space blue #003049, steel blue #669bbc, papaya whip #fdf0d5, brick red #c1121f, molten lava #780000.
- * The Untitled UI components read semantic tokens (bg-primary, text-secondary, ...) that point at these scales,
- * so replacing the scales re-colours every component in both themes.
- */
 @theme {
   --font-body: "Montserrat", system-ui, sans-serif;
   --font-display: "Montserrat", system-ui, sans-serif;
 
-  /* neutral: papaya at the light end, deep space blue at the dark end */
-  --color-neutral-25: #fffaf0;
-  --color-neutral-50: #fdf0d5;
-  --color-neutral-100: #f4e7cb;
-  --color-neutral-200: #e7dbbf;
-  --color-neutral-300: #d2c7ad;
-  --color-neutral-400: #9aa5a8;
-  --color-neutral-500: #66808f;
-  --color-neutral-600: #43657a;
-  --color-neutral-700: #28506a;
-  --color-neutral-800: #0f3d58;
-  --color-neutral-900: #003049;
-  --color-neutral-950: #001a27;
+  --color-neutral-25: #fbfbfc;
+  --color-neutral-50: #f4f5f6;
+  --color-neutral-100: #e8eaed;
+  --color-neutral-200: #d6d9de;
+  --color-neutral-300: #b9bdc5;
+  --color-neutral-400: #9498a2;
+  --color-neutral-500: #6e727c;
+  --color-neutral-600: #4b4e57;
+  --color-neutral-700: #33353b;
+  --color-neutral-800: #222428;
+  --color-neutral-900: #17181b;
+  --color-neutral-950: #0e0f11;
 
-  /* brand: steel blue */
   --color-brand-25: #f4f8fb;
   --color-brand-50: #e9f1f6;
   --color-brand-100: #d3e3ed;
@@ -31,19 +24,18 @@
   --color-brand-300: #8fb7d0;
   --color-brand-400: #78a7c6;
   --color-brand-500: #669bbc;
-  --color-brand-600: #2f6f99;
-  --color-brand-700: #265b7d;
-  --color-brand-800: #1f4a66;
-  --color-brand-900: #003049;
-  --color-brand-950: #00202f;
+  --color-brand-600: #3d7ea6;
+  --color-brand-700: #2f6485;
+  --color-brand-800: #254f69;
+  --color-brand-900: #1b3a4e;
+  --color-brand-950: #10232f;
 
-  /* error: brick red, the colour of delay */
   --color-error-25: #fff7f7;
   --color-error-50: #fdecee;
   --color-error-100: #fbd5d9;
   --color-error-200: #f6aab2;
   --color-error-300: #ee7a86;
-  --color-error-400: #df4a58;
+  --color-error-400: #e5565f;
   --color-error-500: #d12433;
   --color-error-600: #c1121f;
   --color-error-700: #9c0f19;
@@ -52,24 +44,12 @@
   --color-error-950: #3a0508;
 }
 
-/* Chart colours. Delay is red, weather is blue; both are lifted in the dark theme so marks keep their contrast. */
 :root {
-  --chart-delay: #c1121f;
-  --chart-delay-soft: rgb(193 18 31 / 0.18);
-  --chart-rain: #2f6f99;
-  --chart-rain-soft: rgb(47 111 153 / 0.2);
-  --chart-grid: rgb(0 48 73 / 0.12);
-  --chart-axis: #43657a;
-  --chart-mark-dim: rgb(0 48 73 / 0.18);
-}
-.dark-mode {
   --chart-delay: #f0606b;
-  --chart-delay-soft: rgb(240 96 107 / 0.2);
   --chart-rain: #8fb7d0;
-  --chart-rain-soft: rgb(143 183 208 / 0.22);
-  --chart-grid: rgb(253 240 213 / 0.1);
-  --chart-axis: #9db5c4;
-  --chart-mark-dim: rgb(253 240 213 / 0.16);
+  --chart-grid: rgb(255 255 255 / 0.08);
+  --chart-axis: #9498a2;
+  --chart-mark-dim: rgb(255 255 255 / 0.14);
 }
 
 body {

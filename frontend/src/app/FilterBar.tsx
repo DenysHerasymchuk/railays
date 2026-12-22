@@ -45,7 +45,7 @@ export function FilterBar() {
   const labels = (values: string[]) => values.map((value) => ({ id: value, label: value }));
 
   return (
-    <div className="flex flex-wrap items-center gap-2 px-4 pt-4 md:px-8">
+    <div className="flex flex-wrap items-center gap-2 px-4 pt-3 md:px-6">
       <FilterLines className="size-5 text-fg-quaternary" aria-hidden />
       <Picker label="Days" listKey="days" items={labels(options.days)} />
       <Picker label="Stations" listKey="stations" items={labels(options.stations)} />

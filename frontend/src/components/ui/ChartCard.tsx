@@ -6,8 +6,9 @@ import { cx } from "@/utils/cx";
 import { downloadCsv } from "../../lib/csv.ts";
 import type { Story } from "../../lib/types.ts";
 import { useData } from "../../state/data.tsx";
-import { DataTable, type TableData } from "./DataTable.tsx";
 import { Skeleton } from "./Skeleton.tsx";
+
+export type TableData = { file: string; head: string[]; rows: (string | number)[][] };
 
 type ChartCardProps = {
   title: string;
@@ -17,35 +18,29 @@ type ChartCardProps = {
   table?: TableData;
   openTo?: string;
   expanded?: boolean;
-  tall?: boolean;
   className?: string;
   children: ReactNode;
 };
 
-export function ChartCard({ title, story, controls, matching, table, openTo, expanded = false, tall = false, className, children }: ChartCardProps) {
+export function ChartCard({ title, story, controls, matching, table, openTo, expanded = false, className, children }: ChartCardProps) {
   const { status, error } = useData();
   const { search } = useLocation();
   const ready = status === "ready" && matching > 0;
-  const height = expanded ? "h-[30rem]" : tall ? "h-[26rem]" : "h-72";
 
   return (
-    <section className={cx("flex min-w-0 flex-col rounded-xl bg-primary shadow-xs ring-1 ring-secondary", className)}>
-      <header className="flex items-start gap-3 px-5 pt-4">
+    <section className={cx("flex h-full min-h-72 min-w-0 flex-col rounded-xl bg-primary shadow-xs ring-1 ring-secondary", className)}>
+      <header className="flex items-start gap-3 px-4 pt-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-md font-semibold text-primary">{title}</h2>
-          {ready && story && <p className={cx("mt-0.5 text-sm text-tertiary", !expanded && "line-clamp-2")}>{story.headline}</p>}
+          {ready && story && <p className={cx("text-sm text-tertiary", !expanded && "line-clamp-1")}>{story.headline}</p>}
         </div>
-        {ready && table && !expanded && (
-          <Button size="sm" color="tertiary" iconLeading={Download01} aria-label={`Download ${title} as CSV`} onClick={() => downloadCsv(table.file, table.head, table.rows)} />
-        )}
-        {openTo && (
-          <Button size="sm" color="tertiary" iconLeading={ArrowUpRight} aria-label={`Open ${title}`} href={`${openTo}${search}`} />
-        )}
+        {ready && table && <Button size="sm" color="tertiary" iconLeading={Download01} aria-label={`Download ${title} as CSV`} onClick={() => downloadCsv(table.file, table.head, table.rows)} />}
+        {openTo && <Button size="sm" color="tertiary" iconLeading={ArrowUpRight} aria-label={`Open ${title}`} href={`${openTo}${search}`} />}
       </header>
 
-      {controls && <div className="flex flex-wrap items-center gap-2 px-5 pt-3">{controls}</div>}
+      {controls && <div className="flex flex-wrap items-center gap-2 px-4 pt-2">{controls}</div>}
 
-      <div className={cx("px-3 pb-3 pt-3", height)}>
+      <div className="min-h-0 flex-1 px-2 pb-2 pt-2">
         {status === "loading" ? (
           <Skeleton className="size-full" />
         ) : status === "error" ? (
@@ -57,12 +52,7 @@ export function ChartCard({ title, story, controls, matching, table, openTo, exp
         )}
       </div>
 
-      {ready && expanded && story?.body && <p className="px-5 pb-4 text-sm text-tertiary">{story.body}</p>}
-      {ready && expanded && table && (
-        <div className="border-t border-secondary">
-          <DataTable {...table} />
-        </div>
-      )}
+      {ready && expanded && story?.body && <p className="px-4 pb-3 text-sm text-tertiary">{story.body}</p>}
     </section>
   );
 }

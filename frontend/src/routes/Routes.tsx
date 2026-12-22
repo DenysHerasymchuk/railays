@@ -17,13 +17,13 @@ export function AppRoutes() {
     <Routes>
       <Route element={<AppShell />}>
         <Route path={PATHS.overview} element={<OverviewPage />} />
-        <Route path={PATHS.delays} element={<div className="flex flex-col gap-5"><DaysCard expanded /><DistributionCard expanded /></div>} />
-        <Route path={PATHS.timeOfDay} element={<HoursCard expanded />} />
-        <Route path={PATHS.trainTypes} element={<TypesCard expanded />} />
-        <Route path={PATHS.weather} element={<WeatherCard expanded />} />
-        <Route path={PATHS.map} element={<MapCard expanded />} />
-        <Route path={PATHS.stations} element={<HeatmapCard expanded />} />
-        <Route path={PATHS.explorer} element={<ExplorerCard />} />
+        <Route path={PATHS.delays} element={<div className="grid gap-4 lg:h-full lg:grid-cols-2"><DaysCard expanded /><DistributionCard expanded /></div>} />
+        <Route path={PATHS.timeOfDay} element={<div className="lg:h-full"><HoursCard expanded /></div>} />
+        <Route path={PATHS.trainTypes} element={<div className="lg:h-full"><TypesCard expanded /></div>} />
+        <Route path={PATHS.weather} element={<div className="lg:h-full"><WeatherCard expanded /></div>} />
+        <Route path={PATHS.map} element={<div className="lg:h-full"><MapCard expanded /></div>} />
+        <Route path={PATHS.stations} element={<div className="lg:h-full"><HeatmapCard expanded /></div>} />
+        <Route path={PATHS.explorer} element={<div className="lg:h-full"><ExplorerCard /></div>} />
         <Route path={PATHS.pipeline} element={<PipelinePage />} />
         <Route path="*" element={<Navigate to={PATHS.overview} replace />} />
       </Route>

@@ -1,27 +1,14 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Outlet } from "react-router";
-import { CommandPalette } from "./CommandPalette.tsx";
 import { FilterBar } from "./FilterBar.tsx";
 import { Sidebar } from "./Sidebar.tsx";
 import { TopBar } from "./TopBar.tsx";
 
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setSearchOpen((open) => !open);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 
   return (
-    <div className="min-h-dvh bg-secondary">
+    <div className="min-h-dvh bg-secondary lg:h-dvh lg:overflow-hidden">
       <div className="fixed inset-y-0 left-0 z-30 hidden lg:block">
         <Sidebar />
       </div>
@@ -29,21 +16,19 @@ export function AppShell() {
       {menuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-overlay/70" onClick={() => setMenuOpen(false)} />
-          <div className="relative h-full w-72 max-w-full">
+          <div className="relative h-full w-64 max-w-full">
             <Sidebar onNavigate={() => setMenuOpen(false)} />
           </div>
         </div>
       )}
 
-      <div className="lg:pl-72">
-        <TopBar onOpenMenu={() => setMenuOpen(true)} onOpenSearch={() => setSearchOpen(true)} />
+      <div className="flex min-h-dvh flex-col lg:h-full lg:pl-64">
+        <TopBar onOpenMenu={() => setMenuOpen(true)} />
         <FilterBar />
-        <main className="px-4 pb-10 pt-5 md:px-8">
+        <main className="min-h-0 flex-1 px-4 pb-4 pt-4 md:px-6">
           <Outlet />
         </main>
       </div>
-
-      <CommandPalette isOpen={searchOpen} onOpenChange={setSearchOpen} />
     </div>
   );
 }

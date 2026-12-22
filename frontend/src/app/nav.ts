@@ -3,7 +3,7 @@ import type { NavItemType } from "@/components/application/app-navigation/config
 import { PATHS } from "../routes/paths.ts";
 
 export const SECTIONS = [
-  { path: PATHS.overview, label: "Overview", icon: Home01, description: "The cards you picked in the sidebar, for the departures in view." },
+  { path: PATHS.overview, label: "Overview", icon: Home01, description: "The headline numbers and every chart, for the departures in view." },
   { path: PATHS.delays, label: "Delays", icon: LineChartUp01, description: "How late trains run, day by day and minute by minute." },
   { path: PATHS.timeOfDay, label: "Time of day", icon: Clock, description: "Which hours of the day run late." },
   { path: PATHS.trainTypes, label: "Train types", icon: Train, description: "Intercity, local and the rest compared." },

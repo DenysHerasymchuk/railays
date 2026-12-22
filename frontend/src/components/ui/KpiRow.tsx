@@ -22,7 +22,7 @@ export function KpiRow() {
 
   if (status === "loading") {
     return (
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {Array.from({ length: 5 }, (_, i) => (
           <Skeleton key={i} className="h-24" />
         ))}
@@ -40,12 +40,14 @@ export function KpiRow() {
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
       {kpis.map((kpi) => (
-        <div key={kpi.label} className="flex flex-col gap-2 rounded-xl bg-primary p-4 shadow-xs ring-1 ring-secondary">
+        <div key={kpi.label} className="flex flex-col gap-1 rounded-xl bg-primary p-3 shadow-xs ring-1 ring-secondary">
           <span className="text-sm font-medium text-tertiary">{kpi.label}</span>
-          <span className="text-2xl font-bold tracking-tight text-primary">{kpi.value}</span>
-          <div className="h-5">{filtered && kpi.label !== "Departures" && <Delta kpi={kpi} />}</div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xl font-bold tracking-tight text-primary">{kpi.value}</span>
+            {filtered && kpi.label !== "Departures" && <Delta kpi={kpi} />}
+          </div>
         </div>
       ))}
     </div>

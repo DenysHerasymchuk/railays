@@ -30,14 +30,14 @@ export function MapCard({ expanded = false }: { expanded?: boolean }) {
       matching={rows.length}
       openTo={expanded ? undefined : PATHS.map}
       expanded={expanded}
-      tall
+
       table={{
         file: "stations",
         head: ["Station", "Departures", "Median", "Mean", "90th pct", `${lateMin}+ min late %`, "Cancelled", "Rain (mm/h)", "Wind (km/h)", "Temp (°C)"],
         rows: rows.map((r) => [r.station, r.n, r.median_min, r.mean_min, r.p90_min, r.late_pct, r.cancellations, r.precip ?? "", r.wind ?? "", r.temp ?? ""]),
       }}
     >
-      <BelgiumMap rows={rows} all={allStations} metric={metric} lateMin={lateMin} selected={filters.stations} onPick={(station) => pick("station", station)} />
+      <BelgiumMap rows={rows} all={allStations} metric={metric} lateMin={lateMin} selected={filters.stations} onPick={(station) => pick("station", station)} compact={!expanded} />
     </ChartCard>
   );
 }

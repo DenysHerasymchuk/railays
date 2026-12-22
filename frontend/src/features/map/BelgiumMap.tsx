@@ -31,9 +31,10 @@ type BelgiumMapProps = {
   lateMin: number;
   selected: string[];
   onPick: (station: string) => void;
+  compact?: boolean;
 };
 
-export function BelgiumMap({ rows, all, metric, lateMin, selected, onPick }: BelgiumMapProps) {
+export function BelgiumMap({ rows, all, metric, lateMin, selected, onPick, compact = false }: BelgiumMapProps) {
   const [hover, setHover] = useState<string | null>(null);
   const max = Math.max(...rows.map((r) => metricValue(r, metric)), 0.1);
   const anySelected = selected.length > 0;
@@ -98,6 +99,7 @@ export function BelgiumMap({ rows, all, metric, lateMin, selected, onPick }: Bel
         })}
       </svg>
 
+      {(shown || !compact) && (
       <aside className="absolute bottom-0 left-0 w-52 rounded-lg bg-primary/90 p-3 text-xs text-secondary shadow-lg ring-1 ring-secondary backdrop-blur-sm" aria-live="polite">
         {shown ? (
           <>
@@ -128,6 +130,7 @@ export function BelgiumMap({ rows, all, metric, lateMin, selected, onPick }: Bel
           </ul>
         )}
       </aside>
+      )}
     </div>
   );
 }
