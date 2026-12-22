@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" alt="Docker">
 </p>
 
-Interactive slide deck about train delays in Belgium. A Rust API reads the exported delay and weather data from S3, and a React page lets you filter it, click through it and draw your own charts.
+A dashboard about train delays in Belgium. A Rust API reads the exported delay and weather data from S3, and a React app lets you filter it, click through it and draw your own charts.
 
 ## <img src="https://api.iconify.design/octicon/rocket-24.svg?color=%232F81F7" width="22" height="22" alt="Rocket"> Getting started
 
@@ -67,7 +67,7 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://127.0.0.1:5173/`. With the backend running, every slide fills with data. Without it, each chart says `Could not load: Failed to fetch` instead of staying blank.
+Open `http://127.0.0.1:5173/`. With the backend running, every section fills with data. Without it, each chart says it could not load the data instead of staying blank.
 
 ### Starting again after a restart
 
@@ -94,28 +94,28 @@ pnpm build
 
 The backend tests cover the percentile and statistics helpers, grouping by hour, the rain join and the departure join. The frontend tests cover the story texts, filters, URL state, aggregations, histogram bins and the scatter data. None of them need AWS.
 
-## <img src="https://api.iconify.design/octicon/graph-24.svg?color=%232F81F7" width="22" height="22" alt="Graph"> What the page does
+## <img src="https://api.iconify.design/octicon/graph-24.svg?color=%232F81F7" width="22" height="22" alt="Graph"> What the app does
 
 The API sends one row per departure. The browser filters and aggregates those rows, so every chart reacts to the same filters.
 
-- **Filter bar** at the top of every slide: day, station, train type, hour range, weather (all, dry, rainy) and what counts as late (1, 3 or 5 minutes). The counter shows how many departures are in view, and each active filter is a chip you can remove.
+- **Sidebar.** One link per section, plus a switch for each card on the Overview, so you choose what the first page shows. The choice is saved in the browser.
+- **Filter bar** on every page: day, station, train type, hour, weather (any, dry, rain) and what counts as late (2, 5, 10 or 15 minutes). The counter shows how many departures are in view.
 - **Click to select.** Clicking a bar, heatmap cell, scatter dot or map station toggles the same filters. The clicked chart keeps all its marks and dims the unselected ones.
-- **Controls on each chart.** Bin size and log axis on the distribution, metric on the hour and train type charts, x axis on the weather scatter, free row and column choice on the heatmap.
-- **Compare with all.** The title numbers and the cumulative curve show the filtered selection next to all departures.
-- **Share and export.** Filters are written to the URL (`?hours=16&late=3`). Each chart has a table view and a CSV download.
-- **Honest statistics.** Delays are right skewed, so the median and 90th percentile sit next to the mean. Groups under 10 departures are faded, and heatmap cells under 5 are hatched.
+- **Search.** `Ctrl K` opens a palette to jump to a section, filter to one station, switch theme or clear the filters.
+- **Share and export.** Filters are written to the URL (`/map?stations=Namur`). Each chart has a table view and a CSV download.
+- **Light and dark theme**, remembered in the browser.
+- **Honest statistics.** Delays are right skewed, so the median and 90th percentile sit next to the mean. Groups under 10 departures are faded.
 
-| Slide | Chart |
-| :---- | :---- |
-| Title | Summary numbers with the all-departures comparison |
-| Distribution | Histogram with median and 90th percentile lines, plus a cumulative curve |
-| Time of day | Bars per hour with the median as a dot |
-| Train type | Horizontal bars per train type |
+| Section | Content |
+| :------ | :------ |
+| Overview | Five headline numbers and the cards you switched on |
+| Delays | Lines per day with median, mean and 90th percentile, and the distribution histogram |
+| Time of day | Bars per hour |
+| Train types | Horizontal bars per train type |
 | Weather | Scatter of rain, wind or temperature against delay, with a trend line |
 | Map | Belgium with one circle per station, sized by departures |
-| Over time | Lines per day with a 90th percentile band |
 | Stations | Heatmap of any two dimensions |
-| Explore | Your own chart: any dimension, measure and chart type |
+| Explorer | Your own chart: any grouping and measure |
 | Pipeline | The data flow behind the numbers |
 
 ## <img src="https://api.iconify.design/octicon/server-24.svg?color=%232F81F7" width="22" height="22" alt="Server"> API
@@ -161,20 +161,16 @@ Errors are logged with the real cause and returned as a generic `internal error`
 │   │   ├── time.rs      cuts day, hour and minute out of the CSV timestamps
 │   │   └── routes/      URL paths and one file per group of endpoints
 │   └── tests/api.rs     router checks that need no AWS
-└── frontend/            React page
-    ├── Dockerfile       builds the page and serves it with nginx
-    ├── index.html
-    ├── package.json
+└── frontend/            React app
+    ├── Dockerfile       builds the app and serves it with nginx
+    ├── nginx.conf       sends every path to index.html for the router
     └── src/
-        ├── App.tsx      slides and shared filter state
-        ├── charts.tsx   Recharts charts
-        ├── map.tsx      SVG map of Belgium
-        ├── ui.tsx       filter bar, menus, table view
-        ├── agg.ts       aggregations done in the browser
-        ├── filters.ts   filter logic and URL state
-        ├── stats.ts     ECDF, Spearman correlation, trend line
-        ├── story.ts     headline texts computed from the data
-        └── api.ts       fetch helper
+        ├── app/         shell: sidebar, top bar, filter bar, search palette
+        ├── routes/      URL paths and the route table
+        ├── state/       data loading, filters in the URL, theme, Overview cards
+        ├── features/    one folder per section (days, hours, types, weather, map, heatmap, explorer...)
+        ├── components/  Untitled UI pieces, chart parts and the shared chart card
+        └── lib/         aggregations, filters, statistics and story texts, with tests
 ```
 
 ## <img src="https://api.iconify.design/octicon/cloud-24.svg?color=%232F81F7" width="22" height="22" alt="Cloud"> AWS
