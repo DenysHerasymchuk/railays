@@ -9,29 +9,45 @@
   <img src="https://img.shields.io/badge/Recharts-3-22B5BF" alt="Recharts 3">
   <img src="https://img.shields.io/badge/Amazon%20S3-569A31?logo=amazons3&logoColor=white" alt="Amazon S3">
   <img src="https://img.shields.io/badge/AWS%20Lambda-FF9900?logo=awslambda&logoColor=white" alt="AWS Lambda">
+  <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" alt="Docker">
 </p>
 
 Interactive slide deck about train delays in Belgium. A Rust API reads the exported delay and weather data from S3, and a React page lets you filter it, click through it and draw your own charts.
 
-This is the website part (Category 3, option 3) of the Data Engineering project. The pipeline that collects and cleans the data is in the [parent folder](../README.md).
+## <img src="https://api.iconify.design/octicon/workflow-24.svg?color=%232F81F7" width="22" height="22" alt="Architecture"> Architecture
 
-## <img src="https://api.iconify.design/octicon/people-24.svg?color=%232F81F7" width="22" height="22" alt="Team"> Author
+<p align="center">
+  <img src="docs/architecture.png" alt="Architecture: iRail, De Lijn and Open-Meteo are polled into S3, cleaned and curated, loaded into MySQL and exported again; the API in this repository reads the exported files" width="100%">
+</p>
 
-| Name              | Course                                  |
-| :---------------- | :-------------------------------------- |
-| Denys Herasymchuk | 3ACS Data Engineering, Thomas More      |
+The collection, cleaning and database steps run on AWS. This repository is the last step: the API reads the CSV files in `export/` and the page draws them.
 
 ## <img src="https://api.iconify.design/octicon/rocket-24.svg?color=%232F81F7" width="22" height="22" alt="Rocket"> Getting started
 
 You need:
 
-- Rust (stable) with Cargo, installed through [rustup](https://rustup.rs)
-- Node.js 24.x with [pnpm](https://pnpm.io)
-- AWS credentials for the Learner Lab in `~/.aws/credentials`, and the name of the data bucket (`de-lake-<account>-us-east-1`)
+- Docker with Compose, or Rust (stable) and Node.js 24.x with [pnpm](https://pnpm.io) to run the parts yourself
+- AWS credentials in `~/.aws/credentials` that can read the data bucket, and the bucket name (`de-lake-<account>-us-east-1`)
 
 Run commands from this folder unless stated otherwise.
 
-### 🖥️ Backend
+### 🐳 With Docker
+
+```sh
+cp -n .env.example .env     # then set BUCKET in .env
+docker compose up --build
+```
+
+- Page: `http://127.0.0.1:8080`
+- API: `http://127.0.0.1:3000`, health check at `/api/health`
+- The first build compiles the Rust API and takes a few minutes. It uses two build jobs to stay light on memory.
+- The container reads your `~/.aws` folder read only. The data bucket stays private.
+- On Fedora and other SELinux systems, Compose turns off the SELinux label for the API container so it can read `~/.aws`.
+- Stop with `docker compose down`.
+
+### 🖥️ Without Docker
+
+Backend:
 
 ```sh
 cd backend
@@ -40,12 +56,11 @@ export BUCKET=de-lake-<account>-us-east-1
 cargo run
 ```
 
-- Runs on `http://127.0.0.1:3000`
-- Health check: `/api/health`
+- Runs on `http://127.0.0.1:3000`. Set `BIND_ADDR` to listen somewhere else.
 - `BUCKET` is required, or the API won't start.
-- The API reads the newest file in `export/<name>/` of that bucket. The `db_export` Lambda writes those files, so the pipeline must have run at least once.
+- The API reads the newest file in `export/<name>/` of that bucket, so the pipeline must have run at least once.
 
-### 🎨 Frontend
+Frontend, in a second terminal:
 
 ```sh
 cd frontend
@@ -58,20 +73,11 @@ Open `http://127.0.0.1:5173/`. With the backend running, every slide fills with 
 
 ### Starting again after a restart
 
-Learner Lab credentials stop working when the lab stops, and a running API keeps the old ones. After you start the lab again:
+Temporary AWS session credentials expire, and a running API keeps the ones it started with. After you refresh `~/.aws/credentials`, restart the API:
 
 ```sh
-# 1. Paste the new AWS CLI credentials into ~/.aws/credentials
-
-# 2. Restart the API (Ctrl+C the old one first)
-cd backend
-export AWS_DEFAULT_REGION=us-east-1
-export BUCKET=de-lake-<account>-us-east-1
-cargo run
-
-# 3. Frontend, in another terminal
-cd frontend
-pnpm dev
+docker compose restart backend     # with Docker
+# without Docker: stop cargo run with Ctrl+C and start it again
 ```
 
 If the page shows an HTTP 500 error, the credentials are the first thing to check.
@@ -135,11 +141,17 @@ Errors are logged with the real cause and returned as a generic `internal error`
 ## <img src="https://api.iconify.design/octicon/file-directory-24.svg?color=%232F81F7" width="22" height="22" alt="Folder"> Layout
 
 ```
-website/
-├── backend/             Rust API (axum), runs locally or as a Lambda
+.
+├── docker-compose.yml   API on :3000, page on :8080
+├── .env.example         BUCKET for Docker Compose
+├── docs/
+│   └── architecture.png
+├── backend/             Rust API (axum), runs locally, in Docker or as a Lambda
 │   ├── Cargo.toml
+│   ├── Dockerfile
 │   └── src/main.rs
 └── frontend/            React page
+    ├── Dockerfile       builds the page and serves it with nginx
     ├── index.html
     ├── package.json
     └── src/
@@ -154,22 +166,20 @@ website/
         └── api.ts       fetch helper
 ```
 
-## <img src="https://api.iconify.design/octicon/rocket-24.svg?color=%232F81F7" width="22" height="22" alt="Deploy"> Deploying to AWS
+## <img src="https://api.iconify.design/octicon/cloud-24.svg?color=%232F81F7" width="22" height="22" alt="Cloud"> Deploying to AWS
 
-Not deployed yet. The page runs on localhost. The plan is a Lambda with a Function URL for the API (the same binary starts as a Lambda when `AWS_LAMBDA_RUNTIME_API` is set) and a separate public S3 bucket for the built page, with `VITE_API_URL` pointing at the Function URL. The data bucket stays private. Those two scripts are not written.
+Not deployed yet. The plan is a Lambda with a Function URL for the API (the same binary starts as a Lambda when `AWS_LAMBDA_RUNTIME_API` is set) and a separate public S3 bucket for the built page, with `VITE_API_URL` pointing at the Function URL. The data bucket stays private. Those two deploy scripts are not written.
 
 Known limits:
 
 - CORS allows any origin for `GET` only, which is fine for public read-only data and should be restricted to the website origin once it has one.
 - The map outline is hand drawn from about 50 points, good enough to place stations but not to measure distances.
-- The data covers a few days, and it only has the hours the Learner Lab was running.
+- The data covers a few days, and it only has the hours the collector ran.
 
 ## <img src="https://api.iconify.design/octicon/book-24.svg?color=%232F81F7" width="22" height="22" alt="Book"> Documentation
 
 | Read this | For |
 | :-------- | :-- |
-| [Build folder README](../README.md) | Scripts that build the pipeline, in run order |
-| [Medium build guide](../../MEDIUM-BUILD-GUIDE.md) | The architecture, the AWS steps and what each one checks |
-| [Architecture diagram](../../architecture-medium.excalidraw) | Data flow from the three sources to S3, MySQL and Athena |
-
-<a href="https://thomasmore.instructure.com/courses/56182"><img src="https://img.shields.io/badge/TM%20Course-Canvas-E13F29?style=for-the-badge&logo=instructure&logoColor=white" alt="TM Course"></a>
+| [Architecture](docs/architecture.png) | Data flow from the three sources to S3, MySQL and this website |
+| [API](#api) | Endpoints and what they return |
+| [docker-compose.yml](docker-compose.yml) | The two services, their ports and environment |

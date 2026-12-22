@@ -487,8 +487,10 @@ async fn main() -> Result<(), lambda_http::Error> {
     if env::var("AWS_LAMBDA_RUNTIME_API").is_ok() {
         lambda_http::run(router).await
     } else {
-        let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
-        println!("listening on http://127.0.0.1:3000");
+        // Loopback by default; a container sets BIND_ADDR=0.0.0.0:3000 so the published port reaches it.
+        let addr = env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1:3000".to_string());
+        let listener = tokio::net::TcpListener::bind(&addr).await?;
+        println!("listening on http://{addr}");
         axum::serve(listener, router).await?;
         Ok(())
     }

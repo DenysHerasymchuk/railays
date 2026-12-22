@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Business brown, laid out like the SWAC deck: one flat board, one tan accent. Everything else is Tailwind classes. */
+/* Business brown: one flat board and one tan accent. Everything else is Tailwind classes. */
 @theme {
   --color-board: #4b2e1c;
   --color-deep: #2e1b0f;
