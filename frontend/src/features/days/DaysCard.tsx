@@ -37,6 +37,7 @@ export function DaysCard({ expanded = false }: { expanded?: boolean }) {
           size="sm"
           aria-label="Lines to show"
           selectionMode="multiple"
+          disallowEmptySelection
           selectedKeys={shown}
           onSelectionChange={(keys) => setShown(new Set([...keys] as LineKey[]))}
         >

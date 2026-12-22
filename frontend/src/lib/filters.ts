@@ -1,3 +1,4 @@
+import { LATE_CHOICES } from "./options.ts";
 import type { Dep, Dim, Filters } from "./types.ts";
 
 export const NO_FILTERS: Filters = { days: [], stations: [], types: [], hours: [], weather: "all", lateMin: 5 };
@@ -35,7 +36,6 @@ export function toggleList(f: Filters, key: ListKey, value: string | number): Fi
   return { ...f, [key]: toggle(f[key] as (string | number)[], value) } as Filters;
 }
 
-
 export function toQuery(f: Filters): string {
   const q = new URLSearchParams();
   if (f.days.length) q.set("days", f.days.join(","));
@@ -60,6 +60,6 @@ export function fromQuery(search: string): Filters {
     types: list(q.get("types")),
     hours: list(q.get("hours")).map(Number).filter(Number.isInteger),
     weather: weather === "dry" || weather === "wet" ? weather : "all",
-    lateMin: [1, 3, 5].includes(late) ? late : NO_FILTERS.lateMin,
+    lateMin: LATE_CHOICES.includes(late) ? late : NO_FILTERS.lateMin,
   };
 }

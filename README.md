@@ -115,7 +115,6 @@ The API sends one row per departure. The browser filters and aggregates those ro
 | Map | Belgium with one circle per station, sized by departures |
 | Stations | Heatmap of any two dimensions |
 | Explorer | Your own chart: any grouping and measure |
-| Pipeline | The data flow behind the numbers |
 
 ## <img src="https://api.iconify.design/octicon/server-24.svg?color=%232F81F7" width="22" height="22" alt="Server"> API
 

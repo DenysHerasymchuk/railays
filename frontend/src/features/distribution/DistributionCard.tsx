@@ -19,7 +19,7 @@ export function DistributionCard({ expanded = false }: { expanded?: boolean }) {
 
   const bins = useMemo(() => histogram(inView, bin), [inView, bin]);
   const allBins = useMemo(() => histogram(deps, bin), [deps, bin]);
-  const rows = bins.map((b, i) => ({ ...b, all: filtered ? allBins[i]?.count : undefined }));
+  const rows = useMemo(() => bins.map((b, i) => ({ ...b, all: filtered ? allBins[i]?.count : undefined })), [bins, allBins, filtered]);
 
   return (
     <ChartCard
@@ -45,7 +45,7 @@ export function DistributionCard({ expanded = false }: { expanded?: boolean }) {
             cursor={CURSOR}
             content={({ active, payload }) => {
               const row = payload?.[0]?.payload as (typeof rows)[number] | undefined;
-              return row ? <ChartTooltip active={active} title={`${row.from_min} to ${row.from_min + bin} min`} lines={[`${row.count} departures`]} /> : null;
+              return row ? <ChartTooltip active={active} title={row.from_min <= -5 ? `${row.from_min} min or less` : row.from_min >= 29 ? `${row.from_min} min or more` : `${row.from_min} to ${row.from_min + bin} min`} lines={[`${row.count} departures`]} /> : null;
             }}
           />
           {filtered && <Area dataKey="all" type="stepAfter" stroke="none" fill="var(--chart-mark-dim)" isAnimationActive={false} />}

@@ -4,10 +4,10 @@ import { Button } from "@/components/base/buttons/button";
 import { MultiPick } from "../components/ui/MultiPick.tsx";
 import type { ListKey } from "../lib/filters.ts";
 import { pad } from "../lib/format.ts";
+import { LATE_CHOICES } from "../lib/options.ts";
 import type { Filters } from "../lib/types.ts";
 import { useData } from "../state/data.tsx";
 
-const LATE_CHOICES = [2, 5, 10, 15];
 const WEATHER_CHOICES: { value: Filters["weather"]; label: string }[] = [
   { value: "all", label: "Any weather" },
   { value: "dry", label: "Dry" },

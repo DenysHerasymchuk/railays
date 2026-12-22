@@ -109,6 +109,6 @@ export function heatStory(cells: HeatCell[]): Story {
   const worst = big.reduce((a, b) => (b.avg_delay_min > a.avg_delay_min ? b : a));
   return {
     headline: `${worst.row}, ${worst.col}: ${min(worst.avg_delay_min)} average delay over ${worst.n} departures.`,
-    body: `${small} of ${cells.length} cells have fewer than ${MIN_CELL_N} departures and are hatched. A mean over so few departures moves with every single train.`,
+    body: `${small} of ${cells.length} cells have fewer than ${MIN_CELL_N} departures and are faded. A mean over so few departures moves with every single train.`,
   };
 }

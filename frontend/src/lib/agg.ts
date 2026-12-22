@@ -1,3 +1,4 @@
+import { pad } from "./format.ts";
 import { dayOf, hourOf } from "./filters.ts";
 import type { DayRow, Dep, DistBin, Dim, HeatCell, HourRow, RainPoint, Stats, StationRow, Summary, TypeRow, XVar } from "./types.ts";
 
@@ -98,7 +99,7 @@ export const binStart = (value: number, bin: number): number => -5 + Math.floor(
 const DIM_VALUE: Record<Dim, (d: Dep) => string> = {
   station: (d) => d.station,
   type: (d) => d.vehicle_type,
-  hour: (d) => `${String(hourOf(d)).padStart(2, "0")}:00`,
+  hour: (d) => pad(hourOf(d)),
 };
 
 export function crossTab(deps: Dep[], rowDim: Dim, colDim: Dim): HeatCell[] {
@@ -155,12 +156,11 @@ export function rainPoints(deps: Dep[], x: XVar): RainPoint[] {
   return out;
 }
 
-
 export type ExploreDim = "hour" | "station" | "type" | "day" | "occupancy";
 export type Measure = "count" | "median" | "mean" | "p90" | "late" | "cancel";
 
 const EXPLORE_KEY: Record<ExploreDim, (d: Dep) => string> = {
-  hour: (d) => String(hourOf(d)).padStart(2, "0"),
+  hour: (d) => pad(hourOf(d)),
   station: (d) => d.station,
   type: (d) => d.vehicle_type,
   day: dayOf,

@@ -1,6 +1,5 @@
 import type React from "react";
 
-
 type ReactComponent = React.FC<any> | React.ComponentClass<any, any>;
 
 export const isFunctionComponent = (component: any): component is React.FC<any> => {

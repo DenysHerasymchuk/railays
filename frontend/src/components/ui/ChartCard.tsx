@@ -28,7 +28,7 @@ export function ChartCard({ title, story, controls, matching, table, openTo, exp
   const ready = status === "ready" && matching > 0;
 
   return (
-    <section className={cx("flex h-full min-h-72 min-w-0 flex-col rounded-xl bg-primary shadow-xs ring-1 ring-secondary", className)}>
+    <section className={cx("flex h-full min-h-72 lg:min-h-0 min-w-0 flex-col rounded-xl bg-primary shadow-xs ring-1 ring-secondary", className)}>
       <header className="flex items-start gap-3 px-4 pt-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-md font-semibold text-primary">{title}</h2>
@@ -44,7 +44,7 @@ export function ChartCard({ title, story, controls, matching, table, openTo, exp
         {status === "loading" ? (
           <Skeleton className="size-full" />
         ) : status === "error" ? (
-          <Message tone="error">Could not load the data: {error}. Start the API and reload the page.</Message>
+          <Message tone="error">Could not load the data ({error}). Reload the page to try again.</Message>
         ) : matching === 0 ? (
           <Message>No departures match the filters.</Message>
         ) : (
@@ -59,7 +59,7 @@ export function ChartCard({ title, story, controls, matching, table, openTo, exp
 
 function Message({ tone, children }: { tone?: "error"; children: ReactNode }) {
   return (
-    <div className={cx("flex size-full items-center justify-center rounded-lg bg-secondary px-6 text-center text-sm", tone === "error" ? "text-error-primary" : "text-tertiary")}>
+    <div role={tone === "error" ? "alert" : "status"} className={cx("flex size-full items-center justify-center rounded-lg bg-secondary px-6 text-center text-sm", tone === "error" ? "text-error-primary" : "text-tertiary")}>
       {children}
     </div>
   );

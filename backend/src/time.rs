@@ -1,4 +1,3 @@
-
 pub fn day_key(timestamp: &str) -> Option<&str> {
     timestamp.get(..10)
 }

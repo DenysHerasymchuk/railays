@@ -18,7 +18,7 @@ const X_CHOICES = [["precip", "Rain"], ["wind", "Wind"], ["temp", "Temperature"]
 const X_LABEL: Record<XVar, string> = { precip: "Rain (mm/h)", wind: "Wind speed (km/h)", temp: "Temperature (°C)" };
 
 export function WeatherCard({ expanded = false }: { expanded?: boolean }) {
-  const { deps, filters, pick } = useData();
+  const { deps, filters, setFilters } = useData();
   const [xvar, setXvar] = useState<XVar>("precip");
 
   const data = useMemo(() => applyFilters(deps, filters, ["stations", "hours"]), [deps, filters]);
@@ -58,8 +58,8 @@ export function WeatherCard({ expanded = false }: { expanded?: boolean }) {
             fill="var(--chart-rain)"
             cursor="pointer"
             onClick={(_: unknown, i: number) => {
-              pick("station", points[i].station);
-              pick("hour", String(points[i].hour));
+              const { station, hour } = points[i];
+              setFilters((f) => ({ ...f, stations: [station], hours: [hour] }));
             }}
           >
             {points.map((p, i) => (

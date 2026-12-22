@@ -1,8 +1,9 @@
+import { LATE_CHOICES } from "./options.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { binStart, crossTab, explore, histogram, hourRows, percentile, rainPoints, stationRows, stats, typeRows } from "./agg.ts";
 import { applyFilters, fromQuery, NO_FILTERS, toggleDim, toQuery } from "./filters.ts";
-import { ecdf, rhoIsClear, spearman, trendLine } from "./stats.ts";
+import { rhoIsClear, spearman, trendLine } from "./stats.ts";
 import { heatStory, hourStory, mapStory, rainStory, typeStory } from "./story.ts";
 import type { Dep, Filters, HourRow, RainPoint, TypeRow } from "./types.ts";
 
@@ -47,11 +48,6 @@ test("heatStory hatches cells with few departures", () => {
   assert.match(s.body, /1 of 2/);
 });
 
-test("ecdf accumulates to 100", () => {
-  const out = ecdf([{ from_min: 0, count: 3 }, { from_min: 1, count: 1 }]);
-  assert.deepEqual(out.map((o) => o.share), [75, 100]);
-});
-
 test("spearman is 1 for a monotone relation and handles ties", () => {
   assert.equal(spearman([pt(0, 1), pt(1, 2), pt(2, 9)]), 1);
   assert.ok(Number.isNaN(spearman([pt(0, 1), pt(0, 2), pt(0, 3)])));
@@ -94,8 +90,9 @@ test("toggleDim adds then removes, and the URL round-trips", () => {
   const on = toggleDim(NO_FILTERS, "station", "Leuven");
   assert.deepEqual(on.stations, ["Leuven"]);
   assert.deepEqual(toggleDim(on, "station", "Leuven").stations, []);
-  const f: Filters = { ...NO_FILTERS, stations: ["A", "B"], hours: [16], weather: "dry", lateMin: 3 };
+  const f: Filters = { ...NO_FILTERS, stations: ["A", "B"], hours: [16], weather: "dry", lateMin: 10 };
   assert.deepEqual(fromQuery(toQuery(f)), f);
+  for (const lateMin of LATE_CHOICES) assert.equal(fromQuery(toQuery({ ...NO_FILTERS, lateMin })).lateMin, lateMin);
   assert.equal(toQuery(NO_FILTERS), "");
 });
 
@@ -109,8 +106,8 @@ test("aggregations group by hour, type and cross two dimensions", () => {
 test("histogram bins clip and binStart finds the bin", () => {
   const h = histogram([dep("A", "IC", "2026-12-17 16:10", 0), dep("A", "IC", "2026-12-17 16:11", 99)], 5);
   assert.equal(h.length, 7);
-  assert.equal(h[1].count, 1); // 0 min falls in the bin starting at 0
-  assert.equal(h[6].count, 1); // 99 min is clipped into the last bin
+  assert.equal(h[1].count, 1);
+  assert.equal(h[6].count, 1);
   assert.equal(binStart(2.4, 5), 0);
 });
 

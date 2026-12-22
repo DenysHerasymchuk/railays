@@ -1,10 +1,9 @@
-
 export type Dep = {
   station: string;
   lat: number | null;
   lon: number | null;
   vehicle_type: string;
-  time_utc: string; // "YYYY-MM-DD HH:MM"
+  time_utc: string;
   delay_min: number;
   canceled: boolean;
   occupancy: string | null;
@@ -47,9 +46,6 @@ export type Summary = Stats & {
 };
 
 export type Story = { headline: string; body: string };
-
-export type Part<T> = { data: T; error?: undefined } | { error: string; data?: undefined };
-
 
 export type Filters = {
   days: string[];

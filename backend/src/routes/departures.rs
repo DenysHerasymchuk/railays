@@ -1,4 +1,3 @@
-
 use axum::{extract::State, Json};
 
 use crate::dto::JoinedDeparture;

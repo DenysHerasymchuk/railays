@@ -31,7 +31,7 @@ export function HeatmapCard({ expanded = false }: { expanded?: boolean }) {
     return { rows, cols, byKey, max: Math.max(...cells.map((c) => c.avg_delay_min), 0.1) };
   }, [cells]);
 
-  const limit = expanded ? 40 : 10;
+  const limit = expanded ? Infinity : 10;
   const selectedOf = (dim: Dim) => filters[DIM_KEY[dim]].map((x) => (dim === "hour" ? pad(Number(x)) : String(x)));
   const rowSelected = selectedOf(rowDim);
   const colSelected = selectedOf(colDim);
@@ -64,9 +64,9 @@ export function HeatmapCard({ expanded = false }: { expanded?: boolean }) {
         <table className="w-full border-separate border-spacing-0.5 text-xs">
           <thead>
             <tr>
-              <th />
+              <th scope="col"><span className="sr-only">{rowDim}</span></th>
               {grid.cols.map((col) => (
-                <th key={col} className={cx("px-1 pb-1 font-medium text-tertiary", colSelected.includes(col) && "text-primary")}>
+                <th key={col} scope="col" className={cx("px-1 pb-1 font-medium text-tertiary", colSelected.includes(col) && "text-primary")}>
                   <button type="button" className="cursor-pointer" onClick={() => pick(colDim, col)}>
                     {colDim === "hour" ? col.slice(0, 2) : col}
                   </button>
@@ -77,7 +77,7 @@ export function HeatmapCard({ expanded = false }: { expanded?: boolean }) {
           <tbody>
             {grid.rows.slice(0, limit).map((row) => (
               <tr key={row}>
-                <th className={cx("max-w-40 truncate pr-2 text-left font-medium text-secondary", rowSelected.includes(row) && "text-primary")}>
+                <th scope="row" className={cx("max-w-40 truncate pr-2 text-left font-medium text-secondary", rowSelected.includes(row) && "text-primary")}>
                   <button type="button" className="max-w-40 cursor-pointer truncate" onClick={() => pick(rowDim, row)}>
                     {row}
                   </button>
@@ -92,7 +92,11 @@ export function HeatmapCard({ expanded = false }: { expanded?: boolean }) {
                         <button
                           type="button"
                           title={`${row}, ${col}: mean ${cell.avg_delay_min} min, ${cell.n} departures`}
-                          onClick={() => pick(rowDim, row)}
+                          onClick={() => {
+                            pick(rowDim, row);
+                            pick(colDim, col);
+                          }}
+                          aria-label={`${row}, ${col}: mean ${cell.avg_delay_min} min, ${cell.n} departures`}
                           className="block h-6 w-full min-w-5 cursor-pointer rounded-sm"
                           style={{
                             background: `color-mix(in oklab, var(--chart-delay) ${Math.round(12 + 88 * Math.min(Math.max(cell.avg_delay_min, 0) / grid.max, 1))}%, transparent)`,
@@ -109,7 +113,7 @@ export function HeatmapCard({ expanded = false }: { expanded?: boolean }) {
             ))}
           </tbody>
         </table>
-        {grid.rows.length > limit && <p className="pt-2 text-xs text-tertiary">Showing the {limit} highest of {grid.rows.length}. Open the Stations page for more.</p>}
+        {!expanded && grid.rows.length > limit && <p className="pt-2 text-xs text-tertiary">Showing the {limit} highest of {grid.rows.length}. Open the Stations page for more.</p>}
       </div>
     </ChartCard>
   );

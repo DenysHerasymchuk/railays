@@ -10,10 +10,11 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { summaryAll } = useData();
 
   return (
-    <aside className="flex h-full w-64 max-w-full flex-col overflow-y-auto border-r border-secondary bg-primary" onClick={onNavigate}>
+    <aside className="flex h-full w-64 max-w-full flex-col overflow-y-auto border-r border-secondary bg-primary">
       <div className="px-5 pb-2 pt-6">
         <Brand />
       </div>
+      <nav aria-label="Sections">
       <details open className="group px-4 pt-5">
         <summary className="flex cursor-pointer list-none items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold text-secondary hover:bg-primary_hover">
           <Home01 className="size-5 text-fg-quaternary" aria-hidden />
@@ -25,6 +26,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             <li key={section.path}>
               <NavLink
                 to={{ pathname: section.path, search }}
+                onClick={onNavigate}
                 end
                 className={({ isActive }) => cx("block rounded-md py-2 pl-11 pr-3 text-sm font-semibold hover:bg-primary_hover", isActive ? "bg-secondary text-primary" : "text-secondary")}
               >
@@ -34,9 +36,10 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           ))}
         </ul>
       </details>
-      <footer className="mt-auto px-5 py-5 text-xs text-tertiary">
+      </nav>
+      <div className="mt-auto px-5 py-5 text-xs text-tertiary">
         {summaryAll ? `${summaryAll.n.toLocaleString("en")} departures, ${summaryAll.stations} stations, ${summaryAll.days} ${summaryAll.days === 1 ? "day" : "days"}` : "Loading the data..."}
-      </footer>
+      </div>
     </aside>
   );
 }

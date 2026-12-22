@@ -17,10 +17,11 @@ export function MultiPick({ label, items, selected, onChange }: MultiPickProps) 
   const toggle = (id: string | number) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
 
   return (
-    <div ref={box} className="relative">
+    <div ref={box} className="relative" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <button
         type="button"
         aria-expanded={open}
+        aria-haspopup="listbox"
         onClick={() => setOpen(!open)}
         className="flex h-9 w-40 cursor-pointer items-center justify-between gap-2 rounded-lg bg-primary px-3 text-sm text-secondary shadow-xs ring-1 ring-primary hover:bg-primary_hover"
       >

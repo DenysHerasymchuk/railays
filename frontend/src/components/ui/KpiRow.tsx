@@ -2,7 +2,7 @@ import { Badge } from "./Badge.tsx";
 import { useData } from "../../state/data.tsx";
 import { Skeleton } from "./Skeleton.tsx";
 
-type Kpi = { label: string; value: string; all: number; now: number; unit: string; higherIsWorse: boolean };
+type Kpi = { label: string; delta: boolean; value: string; all: number; now: number; unit: string; higherIsWorse: boolean };
 
 function Delta({ kpi }: { kpi: Kpi }) {
   const diff = Math.round((kpi.now - kpi.all) * 10) / 10;
@@ -29,14 +29,14 @@ export function KpiRow() {
       </div>
     );
   }
-  if (!now || !all) return null;
+  if (!all) return null;
 
   const kpis: Kpi[] = [
-    { label: "Departures", value: now.n.toLocaleString("en"), now: now.n, all: all.n, unit: "", higherIsWorse: false },
-    { label: "Median delay", value: `${now.median_min} min`, now: now.median_min, all: all.median_min, unit: " min", higherIsWorse: true },
-    { label: "90th percentile", value: `${now.p90_min} min`, now: now.p90_min, all: all.p90_min, unit: " min", higherIsWorse: true },
-    { label: `${filters.lateMin}+ min late`, value: `${now.late_pct}%`, now: now.late_pct, all: all.late_pct, unit: " pts", higherIsWorse: true },
-    { label: "Cancelled", value: `${now.cancel_pct}%`, now: now.cancel_pct, all: all.cancel_pct, unit: " pts", higherIsWorse: true },
+    { label: "Departures", delta: false, value: (now?.n ?? 0).toLocaleString("en"), now: now?.n ?? 0, all: all.n, unit: "", higherIsWorse: false },
+    { label: "Median delay", delta: true, value: now ? `${now.median_min} min` : "n/a", now: now?.median_min ?? 0, all: all.median_min, unit: " min", higherIsWorse: true },
+    { label: "90th percentile", delta: true, value: now ? `${now.p90_min} min` : "n/a", now: now?.p90_min ?? 0, all: all.p90_min, unit: " min", higherIsWorse: true },
+    { label: `${filters.lateMin}+ min late`, delta: true, value: now ? `${now.late_pct}%` : "n/a", now: now?.late_pct ?? 0, all: all.late_pct, unit: " pts", higherIsWorse: true },
+    { label: "Cancelled", delta: true, value: now ? `${now.cancel_pct}%` : "n/a", now: now?.cancel_pct ?? 0, all: all.cancel_pct, unit: " pts", higherIsWorse: true },
   ];
 
   return (
@@ -46,7 +46,7 @@ export function KpiRow() {
           <span className="text-sm font-medium text-tertiary">{kpi.label}</span>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xl font-bold tracking-tight text-primary">{kpi.value}</span>
-            {filtered && kpi.label !== "Departures" && <Delta kpi={kpi} />}
+            {filtered && now && kpi.delta && <Delta kpi={kpi} />}
           </div>
         </div>
       ))}

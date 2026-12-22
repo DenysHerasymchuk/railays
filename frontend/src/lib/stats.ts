@@ -1,13 +1,4 @@
-import type { DistBin, RainPoint } from "./types.ts";
-
-export function ecdf(bins: DistBin[]): { minutes: number; share: number }[] {
-  const total = bins.reduce((a, b) => a + b.count, 0);
-  let seen = 0;
-  return bins.map((b) => {
-    seen += b.count;
-    return { minutes: b.from_min + 1, share: total ? Math.round((seen / total) * 1000) / 10 : 0 };
-  });
-}
+import type { RainPoint } from "./types.ts";
 
 function ranks(xs: number[]): number[] {
   const order = xs.map((x, i) => [x, i] as const).sort((a, b) => a[0] - b[0]);

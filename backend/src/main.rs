@@ -1,4 +1,3 @@
-
 use aws_sdk_s3::Client;
 use delay_api::{config::Config, routes::router, store::AppState};
 

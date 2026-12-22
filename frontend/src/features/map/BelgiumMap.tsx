@@ -22,7 +22,7 @@ const OUTLINE = BELGIUM.map(([lon, lat], i) => `${i ? "L" : "M"}${project(lon, l
 
 const shortName = (station: string): string => station.split("/")[0];
 const radius = (departures: number): number => 6 + 1.6 * Math.sqrt(departures);
-const fill = (value: number, max: number): string => `color-mix(in oklab, var(--chart-delay) ${Math.round(18 + 82 * Math.min(value / max, 1))}%, transparent)`;
+const fill = (value: number, max: number): string => `color-mix(in oklab, var(--chart-delay) ${Math.round(18 + 82 * Math.max(0, Math.min(value / max, 1)))}%, transparent)`;
 
 type BelgiumMapProps = {
   rows: StationRow[];
@@ -71,12 +71,17 @@ export function BelgiumMap({ rows, all, metric, lateMin, selected, onPick, compa
               aria-label={`${r.station}: ${METRIC_LABEL[metric]} ${metricValue(r, metric)}${metricUnit(metric)}`}
               aria-pressed={on}
               onClick={() => onPick(r.station)}
-              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onPick(r.station)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onPick(r.station);
+                }
+              }}
               onMouseEnter={() => setHover(r.station)}
               onMouseLeave={() => setHover(null)}
               onFocus={() => setHover(r.station)}
               onBlur={() => setHover(null)}
-              className="cursor-pointer outline-hidden"
+              className="cursor-pointer outline-hidden focus-visible:[&>circle:last-of-type]:stroke-[var(--color-text-primary)]"
               opacity={anySelected && !on ? 0.3 : 1}
             >
               {rain > 0 && <circle cx={x} cy={y} r={rad + 4} fill="none" stroke="var(--chart-rain)" strokeWidth={Math.min(2 + rain * 2, 8)} />}
@@ -100,7 +105,7 @@ export function BelgiumMap({ rows, all, metric, lateMin, selected, onPick, compa
       </svg>
 
       {(shown || !compact) && (
-      <aside className="absolute bottom-0 left-0 w-52 rounded-lg bg-primary/90 p-3 text-xs text-secondary shadow-lg ring-1 ring-secondary backdrop-blur-sm" aria-live="polite">
+      <aside className="absolute bottom-0 left-0 w-52 rounded-lg bg-primary/90 p-3 text-xs text-secondary shadow-lg ring-1 ring-secondary backdrop-blur-sm">
         {shown ? (
           <>
             <h3 className="text-sm font-bold text-primary">{shortName(shown.station)}</h3>
