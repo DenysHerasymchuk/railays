@@ -98,7 +98,7 @@ The backend tests cover the percentile and statistics helpers, grouping by hour,
 
 The API sends one row per departure. The browser filters and aggregates those rows, so every chart reacts to the same filters.
 
-- **One screen.** Every section fits the window without scrolling. The sidebar has one link per section.
+- **One screen.** Every section fits the window without scrolling. The sidebar groups the sections under Dashboard, each with an icon, and keeps your filters when you switch pages.
 - **Filter bar** on every page: day, station, train type, hour, weather (any, dry, rain) and what counts as late (2, 5, 10 or 15 minutes). The counter shows how many departures are in view.
 - **Click to select.** Clicking a bar, heatmap cell, scatter dot or map station toggles the same filters. The clicked chart keeps all its marks and dims the unselected ones.
 - **Share and export.** Filters are written to the URL (`/map?stations=Namur`). Each chart has a CSV download.
