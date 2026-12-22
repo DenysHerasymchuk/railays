@@ -85,16 +85,16 @@ export function typeRows(deps: Dep[], lateMin: number): TypeRow[] {
 }
 
 export function histogram(deps: Dep[], bin: number): DistBin[] {
-  const count = Math.ceil(35 / bin);
+  const count = Math.ceil(30 / bin);
   const counts = new Array<number>(count).fill(0);
   for (const d of deps) {
-    const clipped = Math.min(Math.max(d.delay_min, -5), 29.999);
-    counts[Math.min(Math.floor((clipped + 5) / bin), count - 1)]++;
+    const clipped = Math.min(Math.max(d.delay_min, 0), 29.999);
+    counts[Math.min(Math.floor(clipped / bin), count - 1)]++;
   }
-  return counts.map((c, i) => ({ from_min: -5 + i * bin, count: c }));
+  return counts.map((c, i) => ({ from_min: i * bin, count: c }));
 }
 
-export const binStart = (value: number, bin: number): number => -5 + Math.floor((Math.min(Math.max(value, -5), 29.999) + 5) / bin) * bin;
+export const binStart = (value: number, bin: number): number => Math.floor(Math.min(Math.max(value, 0), 29.999) / bin) * bin;
 
 const DIM_VALUE: Record<Dim, (d: Dep) => string> = {
   station: (d) => d.station,

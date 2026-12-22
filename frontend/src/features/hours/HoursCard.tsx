@@ -41,7 +41,7 @@ export function HoursCard({ expanded = false }: { expanded?: boolean }) {
         <BarChart data={rows} margin={MARGIN}>
           <CartesianGrid {...GRID} />
           <XAxis dataKey="hour_utc" {...AXIS} tickFormatter={(h: number) => String(h)} label={{ value: "Hour (UTC)", position: "insideBottom", offset: -2, fill: "var(--chart-axis)", fontSize: 12 }} height={36} />
-          <YAxis {...AXIS} width={58} tickFormatter={(v: number) => `${v}${metricUnit(metric)}`} />
+          <YAxis {...AXIS} width={58} domain={[0, "auto"]} tickFormatter={(v: number) => `${v}${metricUnit(metric)}`} />
           <Tooltip
             cursor={CURSOR}
             content={({ active, payload }) => {

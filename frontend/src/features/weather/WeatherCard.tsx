@@ -44,7 +44,7 @@ export function WeatherCard({ expanded = false }: { expanded?: boolean }) {
         <ScatterChart margin={MARGIN}>
           <CartesianGrid stroke="var(--chart-grid)" />
           <XAxis type="number" dataKey="x" {...AXIS} label={{ value: X_LABEL[xvar], position: "insideBottom", offset: -2, fill: "var(--chart-axis)", fontSize: 12 }} height={36} />
-          <YAxis type="number" dataKey="delay_min" {...AXIS} width={58} tickFormatter={(v: number) => `${v} min`} />
+          <YAxis type="number" dataKey="delay_min" {...AXIS} width={58} domain={[0, "auto"]} tickFormatter={(v: number) => `${v} min`} />
           <ZAxis dataKey="n" range={[28, 240]} />
           <Tooltip
             cursor={{ strokeDasharray: "3 3", stroke: "var(--chart-grid)" }}

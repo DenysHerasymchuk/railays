@@ -21,6 +21,10 @@ export function DistributionCard({ expanded = false }: { expanded?: boolean }) {
   const allBins = useMemo(() => histogram(deps, bin), [deps, bin]);
   const rows = useMemo(() => bins.map((b, i) => ({ ...b, all: filtered ? allBins[i]?.count : undefined })), [bins, allBins, filtered]);
 
+  const biggest = rows[0]?.count ?? 0;
+  const rest = Math.max(...rows.slice(1).map((r) => r.count), 1);
+  const cut = scale === "linear" && biggest > rest * 1.5;
+
   return (
     <ChartCard
       title="Distribution"
@@ -29,6 +33,7 @@ export function DistributionCard({ expanded = false }: { expanded?: boolean }) {
         <>
           <Segmented label="Bin width" options={BINS} value={bin} onChange={setBin} />
           <Segmented label="Y axis" options={SCALES} value={scale} onChange={setScale} />
+          {cut && <span className="text-xs text-tertiary">First bar cut at {Math.ceil(rest * 1.25)} (really {biggest.toLocaleString("en")})</span>}
         </>
       }
       matching={inView.length}
@@ -40,17 +45,17 @@ export function DistributionCard({ expanded = false }: { expanded?: boolean }) {
         <ComposedChart data={rows} margin={MARGIN}>
           <CartesianGrid {...GRID} />
           <XAxis dataKey="from_min" {...AXIS} tickFormatter={(v: number) => `${v}`} label={{ value: "Minutes late", position: "insideBottom", offset: -2, fill: "var(--chart-axis)", fontSize: 12 }} height={36} />
-          <YAxis {...AXIS} width={44} scale={scale === "log" ? "symlog" : "linear"} />
+          <YAxis {...AXIS} width={44} scale={scale === "log" ? "symlog" : "linear"} domain={[0, cut ? Math.ceil(rest * 1.25) : "auto"]} allowDataOverflow />
           <Tooltip
             cursor={CURSOR}
             content={({ active, payload }) => {
               const row = payload?.[0]?.payload as (typeof rows)[number] | undefined;
-              return row ? <ChartTooltip active={active} title={row.from_min <= -5 ? `${row.from_min} min or less` : row.from_min >= 29 ? `${row.from_min} min or more` : `${row.from_min} to ${row.from_min + bin} min`} lines={[`${row.count} departures`]} /> : null;
+              return row ? <ChartTooltip active={active} title={row.from_min + bin >= 30 ? `${row.from_min} min or more` : `${row.from_min} to ${row.from_min + bin} min`} lines={[`${row.count} departures`]} /> : null;
             }}
           />
           {filtered && <Area dataKey="all" type="stepAfter" stroke="none" fill="var(--chart-mark-dim)" isAnimationActive={false} />}
           <Bar dataKey="count" fill="var(--chart-delay)" radius={[3, 3, 0, 0]} minPointSize={2} />
-          {summaryView && <ReferenceLine x={binStart(summaryView.median_min, bin)} stroke="var(--chart-rain)" strokeDasharray="4 3" label={{ value: "median", position: "top", fill: "var(--chart-axis)", fontSize: 12 }} />}
+          {summaryView && <ReferenceLine x={binStart(summaryView.median_min, bin)} stroke="var(--chart-rain)" strokeDasharray="4 3" label={{ value: "median", position: "insideTopRight", fill: "var(--chart-axis)", fontSize: 12 }} />}
         </ComposedChart>
       </ResponsiveContainer>
     </ChartCard>

@@ -105,10 +105,11 @@ test("aggregations group by hour, type and cross two dimensions", () => {
 
 test("histogram bins clip and binStart finds the bin", () => {
   const h = histogram([dep("A", "IC", "2026-12-17 16:10", 0), dep("A", "IC", "2026-12-17 16:11", 99)], 5);
-  assert.equal(h.length, 7);
-  assert.equal(h[1].count, 1);
-  assert.equal(h[6].count, 1);
+  assert.equal(h.length, 6);
+  assert.equal(h[0].count, 1);
+  assert.equal(h[5].count, 1);
   assert.equal(binStart(2.4, 5), 0);
+  assert.equal(binStart(-3, 5), 0);
 });
 
 test("stationRows keep stations with coordinates and mix the train types", () => {

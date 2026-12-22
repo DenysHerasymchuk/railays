@@ -61,7 +61,7 @@ export function DaysCard({ expanded = false }: { expanded?: boolean }) {
         <LineChart data={rows} margin={MARGIN} onClick={(state) => typeof state?.activeLabel === "string" && setFilters((f) => toggleList(f, "days", state.activeLabel as string))}>
           <CartesianGrid {...GRID} />
           <XAxis dataKey="day" {...AXIS} tickFormatter={(day: string) => day.slice(5)} />
-          <YAxis {...AXIS} width={58} tickFormatter={(v: number) => `${v} min`} />
+          <YAxis {...AXIS} width={58} domain={[0, "auto"]} tickFormatter={(v: number) => `${v} min`} />
           <Tooltip
             content={({ active, payload }) => {
               const row = payload?.[0]?.payload as DayRow | undefined;

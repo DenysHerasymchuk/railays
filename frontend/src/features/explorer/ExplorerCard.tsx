@@ -35,7 +35,7 @@ export function ExplorerCard({ expanded = true }: { expanded?: boolean }) {
         <BarChart data={rows} margin={MARGIN}>
           <CartesianGrid {...GRID} />
           <XAxis dataKey="key" {...AXIS} interval="preserveStartEnd" />
-          <YAxis {...AXIS} width={58} />
+          <YAxis {...AXIS} width={58} domain={[0, "auto"]} />
           <Tooltip cursor={CURSOR} content={({ active, payload }) => {
             const row = payload?.[0]?.payload as (typeof rows)[number] | undefined;
             return row ? <ChartTooltip active={active} title={row.key} lines={[`${measureLabel}: ${row.value}`, `${row.n} departures`]} /> : null;
