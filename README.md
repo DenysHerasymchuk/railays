@@ -148,7 +148,18 @@ Errors are logged with the real cause and returned as a generic `internal error`
 ├── backend/             Rust API (axum), runs locally, in Docker or as a Lambda
 │   ├── Cargo.toml
 │   ├── Dockerfile
-│   └── src/main.rs
+│   ├── src/
+│   │   ├── main.rs      starts the server (Lambda or local)
+│   │   ├── lib.rs       module list
+│   │   ├── config.rs    BUCKET and BIND_ADDR, read once at start
+│   │   ├── error.rs     ApiError: a short message for the client, the cause in the log
+│   │   ├── store.rs     the only code that reads S3
+│   │   ├── rows.rs      CSV row types
+│   │   ├── dto.rs       JSON types the page receives
+│   │   ├── stats.rs     percentiles, histogram and other pure math
+│   │   ├── join.rs      joins departures with stations, train types and weather
+│   │   └── routes/      URL paths and one file per group of endpoints
+│   └── tests/api.rs     router checks that need no AWS
 └── frontend/            React page
     ├── Dockerfile       builds the page and serves it with nginx
     ├── index.html
