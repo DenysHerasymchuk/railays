@@ -1,0 +1,11 @@
+FROM amazonlinux:2023 AS build
+RUN dnf install -y gcc gcc-c++ make cmake perl-core tar gzip findutils && dnf clean all
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+ENV PATH=/root/.cargo/bin:$PATH CARGO_BUILD_JOBS=2
+WORKDIR /app
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+RUN cargo build --release && cp target/release/delay-api /bootstrap
+
+FROM scratch AS export
+COPY --from=build /bootstrap /bootstrap
