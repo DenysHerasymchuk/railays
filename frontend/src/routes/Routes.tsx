@@ -7,7 +7,6 @@ import { HeatmapCard } from "../features/heatmap/HeatmapCard.tsx";
 import { HoursCard } from "../features/hours/HoursCard.tsx";
 import { MapCard } from "../features/map/MapCard.tsx";
 import { OverviewPage } from "../features/overview/OverviewPage.tsx";
-import { PipelinePage } from "../features/pipeline/PipelinePage.tsx";
 import { TypesCard } from "../features/types/TypesCard.tsx";
 import { WeatherCard } from "../features/weather/WeatherCard.tsx";
 import { PATHS } from "./paths.ts";
@@ -24,7 +23,6 @@ export function AppRoutes() {
         <Route path={PATHS.map} element={<div className="lg:h-full"><MapCard expanded /></div>} />
         <Route path={PATHS.stations} element={<div className="lg:h-full"><HeatmapCard expanded /></div>} />
         <Route path={PATHS.explorer} element={<div className="lg:h-full"><ExplorerCard /></div>} />
-        <Route path={PATHS.pipeline} element={<PipelinePage />} />
         <Route path="*" element={<Navigate to={PATHS.overview} replace />} />
       </Route>
     </Routes>

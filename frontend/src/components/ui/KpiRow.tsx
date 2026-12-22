@@ -1,4 +1,4 @@
-import { Badge } from "@/components/base/badges/badges";
+import { Badge } from "./Badge.tsx";
 import { useData } from "../../state/data.tsx";
 import { Skeleton } from "./Skeleton.tsx";
 
@@ -6,10 +6,10 @@ type Kpi = { label: string; value: string; all: number; now: number; unit: strin
 
 function Delta({ kpi }: { kpi: Kpi }) {
   const diff = Math.round((kpi.now - kpi.all) * 10) / 10;
-  if (diff === 0) return <Badge color="gray" size="sm" type="pill-color">same as all</Badge>;
+  if (diff === 0) return <Badge tone="neutral">same as all</Badge>;
   const worse = kpi.higherIsWorse ? diff > 0 : diff < 0;
   return (
-    <Badge color={worse ? "error" : "success"} size="sm" type="pill-color">
+    <Badge tone={worse ? "bad" : "good"}>
       {diff > 0 ? "+" : ""}
       {diff.toLocaleString("en")}
       {kpi.unit} vs all

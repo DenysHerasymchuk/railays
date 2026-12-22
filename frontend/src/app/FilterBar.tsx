@@ -1,8 +1,7 @@
-import type { Selection } from "react-aria-components";
 import { FilterLines } from "@untitledui/icons";
 import { ButtonGroup, ButtonGroupItem } from "@/components/base/button-group/button-group";
 import { Button } from "@/components/base/buttons/button";
-import { MultiSelect } from "@/components/base/select/multi-select";
+import { MultiPick } from "../components/ui/MultiPick.tsx";
 import type { ListKey } from "../lib/filters.ts";
 import { pad } from "../lib/format.ts";
 import type { Filters } from "../lib/types.ts";
@@ -15,29 +14,10 @@ const WEATHER_CHOICES: { value: Filters["weather"]; label: string }[] = [
   { value: "wet", label: "Rain" },
 ];
 
-type PickerProps = { label: string; listKey: ListKey; items: { id: string | number; label: string }[] };
-
-function Picker({ label, listKey, items }: PickerProps) {
+function Picker({ label, listKey, items }: { label: string; listKey: ListKey; items: { id: string | number; label: string }[] }) {
   const { filters, setFilters } = useData();
-
-  const onChange = (keys: Selection) => {
-    const chosen = keys === "all" ? [] : [...keys];
-    setFilters((f) => ({ ...f, [listKey]: listKey === "hours" ? chosen.map(Number) : chosen.map(String) }));
-  };
-
-  return (
-    <MultiSelect
-      size="sm"
-      aria-label={label}
-      placeholder={label}
-      className="w-40"
-      items={items}
-      selectedKeys={new Set(filters[listKey] as (string | number)[])}
-      onSelectionChange={onChange}
-    >
-      {(item) => <MultiSelect.Item id={item.id} label={item.label} />}
-    </MultiSelect>
-  );
+  const onChange = (ids: (string | number)[]) => setFilters((f) => ({ ...f, [listKey]: listKey === "hours" ? ids.map(Number) : ids.map(String) }));
+  return <MultiPick label={label} items={items} selected={filters[listKey] as (string | number)[]} onChange={onChange} />;
 }
 
 export function FilterBar() {
