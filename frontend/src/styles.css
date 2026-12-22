@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+/* Business brown, laid out like the SWAC deck: one flat board, one tan accent. Everything else is Tailwind classes. */
+@theme {
+  --color-board: #4b2e1c;
+  --color-deep: #2e1b0f;
+  --color-tan: #e6dbac;
+  --color-cream: #f6f0e1;
+  --color-rain: #9cc7e0;
+  --font-sans: "Montserrat", system-ui, sans-serif;
+}

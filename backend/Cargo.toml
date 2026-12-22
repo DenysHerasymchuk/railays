@@ -1,0 +1,19 @@
+[package]
+name = "delay-api"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "delay-api"
+path = "src/main.rs"
+
+[dependencies]
+aws-config = "1.15.0"
+aws-sdk-s3 = "1.166.0"
+axum = "0.8.9"
+csv = "1.4.0"
+lambda_http = "1.3.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread"] }
+tower-http = { version = "0.7.1", features = ["cors", "set-header"] }
