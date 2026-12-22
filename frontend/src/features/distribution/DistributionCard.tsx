@@ -31,9 +31,13 @@ export function DistributionCard({ expanded = false }: { expanded?: boolean }) {
       story={summaryView ? distStory(summaryView) : undefined}
       controls={
         <>
-          <Segmented label="Bin width" options={BINS} value={bin} onChange={setBin} />
-          <Segmented label="Y axis" options={SCALES} value={scale} onChange={setScale} />
-          <span className="text-xs text-tertiary">Dashed line: median</span>
+          {expanded && (
+            <>
+              <Segmented label="Bin width" options={BINS} value={bin} onChange={setBin} />
+              <Segmented label="Y axis" options={SCALES} value={scale} onChange={setScale} />
+              <span className="text-xs text-tertiary">Dashed line: median</span>
+            </>
+          )}
           {cut && <span className="text-xs text-tertiary">First bar cut at {Math.ceil(rest * 1.25)} (really {biggest.toLocaleString("en")})</span>}
         </>
       }

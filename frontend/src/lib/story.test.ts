@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { binStart, crossTab, explore, histogram, hourRows, percentile, rainPoints, stationRows, stats, typeRows } from "./agg.ts";
 import { applyFilters, fromQuery, NO_FILTERS, toggleDim, toQuery } from "./filters.ts";
 import { rhoIsClear, spearman, trendLine } from "./stats.ts";
-import { heatStory, hourStory, mapStory, rainStory, typeStory } from "./story.ts";
+import { dayStory, heatStory, hourStory, mapStory, rainStory, typeStory } from "./story.ts";
 import type { Dep, Filters, HourRow, RainPoint, TypeRow } from "./types.ts";
 
 const hour = (hour_utc: number, n: number, p90_min: number): HourRow => ({
@@ -124,4 +124,11 @@ test("rainPoints skip departures without weather, explore groups by dimension", 
   assert.equal(pts.length, 3);
   assert.deepEqual(explore(deps, "type", "count", 5).map((r) => [r.key, r.value]), [["IC", 3], ["S", 1]]);
   assert.equal(explore(deps, "day", "late", 5).find((r) => r.key === "2026-12-17")!.value, 33.3);
+});
+
+test("dayStory reports the mean when the median is flat", () => {
+  const row = (day: string, mean_min: number) => ({ day, n: 10, mean_min, median_min: 0, p90_min: 1, late_pct: 0 });
+  const story = dayStory([row("2026-12-17", 0.9), row("2026-12-18", 0.4)]);
+  assert.match(story.headline, /stayed at 0 min/);
+  assert.match(story.headline, /mean went from 0\.9 min to 0\.4 min/);
 });

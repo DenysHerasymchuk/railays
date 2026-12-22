@@ -14,7 +14,7 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
     <header className="flex items-center gap-4 px-4 pt-4 md:px-6">
       <Button className="lg:hidden" size="sm" color="secondary" iconLeading={Menu02} aria-label="Open the menu" onClick={onOpenMenu} />
       <div className="min-w-0 flex-1">
-        <h1 className="text-xl font-bold text-primary">{section.title}</h1>
+        <h1 className="text-xl font-bold text-primary">{section.label}</h1>
         <p className="truncate text-sm text-tertiary">{section.description}</p>
       </div>
       {status === "error" && (

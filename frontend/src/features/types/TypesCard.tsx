@@ -39,7 +39,7 @@ export function TypesCard({ expanded = false }: { expanded?: boolean }) {
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={rows} layout="vertical" margin={MARGIN}>
           <CartesianGrid {...GRID} horizontal={false} vertical />
-          <XAxis type="number" {...AXIS} tickFormatter={(v: number) => `${v}${metricUnit(metric)}`} />
+          <XAxis type="number" domain={[0, Math.max(...rows.filter((r) => r.n >= MIN_N).map((r) => metricValue(r, metric)), 1) * 1.15]} allowDataOverflow {...AXIS} tickFormatter={(v: number) => `${v}${metricUnit(metric)}`} />
           <YAxis type="category" dataKey="vehicle_type" {...AXIS} width={64} />
           <Tooltip
             cursor={CURSOR}

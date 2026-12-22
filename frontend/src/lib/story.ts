@@ -94,6 +94,12 @@ export function dayStory(days: DayRow[]): Story {
   const first = days[0];
   const last = days[days.length - 1];
   const diff = round1(last.median_min - first.median_min);
+  if (diff === 0) {
+    return {
+      headline: `The daily median stayed at ${min(last.median_min)}. The mean went from ${min(first.mean_min)} to ${min(last.mean_min)}.`,
+      body: `${days.length} days from ${first.day} to ${last.day}, ${days.reduce((a, d) => a + d.n, 0)} departures in total.`,
+    };
+  }
   return {
     headline: `The daily median went from ${min(first.median_min)} to ${min(last.median_min)}, a change of ${diff > 0 ? "+" : ""}${diff} min.`,
     body: `${days.length} days from ${first.day} to ${last.day}, ${days.reduce((a, d) => a + d.n, 0)} departures in total.`,

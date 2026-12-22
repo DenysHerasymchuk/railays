@@ -32,7 +32,7 @@ export function ChartCard({ title, story, controls, matching, table, openTo, exp
       <header className="flex items-start gap-3 px-4 pt-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-md font-semibold text-primary">{title}</h2>
-          {ready && story && <p className={cx("text-sm text-tertiary", !expanded && "line-clamp-1")}>{story.headline}</p>}
+          {ready && story && <p title={story.headline} className={cx("text-sm text-tertiary", !expanded && "line-clamp-1")}>{story.headline}</p>}
         </div>
         {ready && table && <Button size="sm" color="tertiary" iconLeading={Download01} aria-label={`Download ${title} as CSV`} onClick={() => downloadCsv(table.file, table.head, table.rows)} />}
         {openTo && <Button size="sm" color="tertiary" iconLeading={ArrowUpRight} aria-label={`Open ${title}`} href={`${openTo}${search}`} />}
