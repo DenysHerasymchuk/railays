@@ -4,9 +4,25 @@ use std::collections::BTreeMap;
 
 use crate::dto::{Bin, Stats};
 
-pub fn round(x: f64, places: i32) -> f64 {
-    let k = 10f64.powi(places);
-    (x * k).round() / k
+/// A departure counts as late from this many minutes on.
+pub const LATE_MINUTES: f64 = 5.0;
+/// A departure counts as on time when it is less than this many minutes late.
+pub const ON_TIME_UNDER_MINUTES: f64 = 1.0;
+
+pub const MEDIAN: f64 = 0.5;
+const P90: f64 = 0.9;
+pub const P95: f64 = 0.95;
+
+/// The histogram has one bin per whole minute from -5 to 29. The first bin also holds anything earlier
+/// and the last anything later, so a few extreme values do not stretch the axis.
+const HISTOGRAM_FIRST_MINUTE: i32 = -5;
+const HISTOGRAM_LAST_MINUTE: i32 = 29;
+const HISTOGRAM_BINS: usize = (HISTOGRAM_LAST_MINUTE - HISTOGRAM_FIRST_MINUTE + 1) as usize;
+
+/// Rounds to the given number of decimal places: `round_to(1.236, 2)` is `1.24`.
+pub fn round_to(value: f64, decimals: i32) -> f64 {
+    let scale = 10f64.powi(decimals);
+    (value * scale).round() / scale
 }
 
 /// The p-th percentile (0 to 1) of an ascending list, interpolating between neighbours.
@@ -14,57 +30,68 @@ pub fn percentile(sorted: &[f64], p: f64) -> f64 {
     if sorted.is_empty() {
         return 0.0;
     }
-    let pos = p * (sorted.len() - 1) as f64;
-    let (lo, hi) = (pos.floor() as usize, pos.ceil() as usize);
-    sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo as f64)
+    let position = p * (sorted.len() - 1) as f64;
+    let (below, above) = (position.floor() as usize, position.ceil() as usize);
+    sorted[below] + (sorted[above] - sorted[below]) * (position - below as f64)
 }
 
 /// Count, mean, median and 90th percentile of delays in minutes. None for an empty list.
-pub fn stats(values: &[f64]) -> Option<Stats> {
-    if values.is_empty() {
+pub fn summarize_delays(delays_min: &[f64]) -> Option<Stats> {
+    if delays_min.is_empty() {
         return None;
     }
-    let mut v = values.to_vec();
-    v.sort_by(f64::total_cmp);
+    let mut sorted = delays_min.to_vec();
+    sorted.sort_by(f64::total_cmp);
     Some(Stats {
-        n: v.len() as u32,
-        mean_min: round(v.iter().sum::<f64>() / v.len() as f64, 2),
-        median_min: round(percentile(&v, 0.5), 2),
-        p90_min: round(percentile(&v, 0.9), 2),
+        n: sorted.len() as u32,
+        mean_min: round_to(sorted.iter().sum::<f64>() / sorted.len() as f64, 2),
+        median_min: round_to(percentile(&sorted, MEDIAN), 2),
+        p90_min: round_to(percentile(&sorted, P90), 2),
     })
 }
 
-/// Collects delays (minutes) per key.
-pub fn group<K: Ord>(items: impl Iterator<Item = (K, f64)>) -> BTreeMap<K, Vec<f64>> {
-    let mut m: BTreeMap<K, Vec<f64>> = BTreeMap::new();
-    for (k, v) in items {
-        m.entry(k).or_default().push(v);
+/// Groups (key, value) pairs into key -> all its values. Callers pass delays in minutes.
+pub fn collect_by_key<K: Ord>(pairs: impl Iterator<Item = (K, f64)>) -> BTreeMap<K, Vec<f64>> {
+    let mut by_key: BTreeMap<K, Vec<f64>> = BTreeMap::new();
+    for (key, value) in pairs {
+        by_key.entry(key).or_default().push(value);
     }
-    m
+    by_key
 }
 
-/// Share of values for which `pred` holds, as a percentage with one decimal.
-pub fn pct(values: &[f64], pred: impl Fn(f64) -> bool) -> f64 {
+/// `collect_by_key` followed by `summarize_delays` for each group. Keys come back in order.
+pub fn summarize_by_key<K: Ord>(pairs: impl Iterator<Item = (K, f64)>) -> Vec<(K, Stats)> {
+    collect_by_key(pairs)
+        .into_iter()
+        .filter_map(|(key, delays_min)| Some((key, summarize_delays(&delays_min)?)))
+        .collect()
+}
+
+/// Share of values for which `condition` holds, as a percentage with one decimal.
+pub fn pct(values: &[f64], condition: impl Fn(f64) -> bool) -> f64 {
     if values.is_empty() {
         return 0.0;
     }
-    round(100.0 * values.iter().filter(|v| pred(**v)).count() as f64 / values.len() as f64, 1)
+    let matching = values.iter().filter(|value| condition(**value)).count();
+    round_to(100.0 * matching as f64 / values.len() as f64, 1)
 }
 
-/// Counts departures per whole-minute bin. Delays are clipped to -5..30 minutes
-/// so a few extreme values do not stretch the axis.
+/// Counts departures per whole-minute bin from delays in seconds. The first bin means "-5 minutes or earlier"
+/// and the last "29 minutes or later".
 pub fn histogram(delays_s: &[f64]) -> Vec<Bin> {
-    let mut counts = vec![0u32; 35];
+    let mut counts = vec![0u32; HISTOGRAM_BINS];
 
-    for d in delays_s {
-        let minute = (d / 60.0).floor().clamp(-5.0, 29.0) as i32;
-        counts[(minute + 5) as usize] += 1;
+    for &delay_s in delays_s {
+        let minute = (delay_s / 60.0)
+            .floor()
+            .clamp(HISTOGRAM_FIRST_MINUTE as f64, HISTOGRAM_LAST_MINUTE as f64) as i32;
+        counts[(minute - HISTOGRAM_FIRST_MINUTE) as usize] += 1;
     }
 
     counts
         .into_iter()
         .enumerate()
-        .map(|(i, count)| Bin { from_min: i as i32 - 5, count })
+        .map(|(i, count)| Bin { from_min: HISTOGRAM_FIRST_MINUTE + i as i32, count })
         .collect()
 }
 
@@ -94,8 +121,8 @@ mod tests {
     #[test]
     fn stats_separates_median_from_mean() {
         // one long delay pulls the mean up, the median stays at zero
-        let s = stats(&[0.0, 0.0, 0.0, 0.0, 10.0]).unwrap();
+        let s = summarize_delays(&[0.0, 0.0, 0.0, 0.0, 10.0]).unwrap();
         assert_eq!(s, Stats { n: 5, mean_min: 2.0, median_min: 0.0, p90_min: 6.0 });
-        assert!(stats(&[]).is_none());
+        assert!(summarize_delays(&[]).is_none());
     }
 }

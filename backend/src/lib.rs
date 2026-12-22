@@ -9,3 +9,4 @@ pub mod rows;
 pub mod routes;
 pub mod stats;
 pub mod store;
+pub mod time;

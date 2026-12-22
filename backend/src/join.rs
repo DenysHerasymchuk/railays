@@ -1,81 +1,90 @@
-//! Joins between departures, stations, vehicles and weather, plus the timestamp keys they use.
+//! Joins between departures, stations, vehicles and weather.
 
 use std::collections::BTreeMap;
 
-use crate::dto::{DepartureOut, RainPoint};
+use crate::dto::{JoinedDeparture, RainPoint};
 use crate::rows::{Departure, Station, Vehicle, WeatherHour};
-use crate::stats::{group, round};
+use crate::stats::{collect_by_key, round_to};
+use crate::time::{hour_key, minute_key};
 
-/// The hour of day from "YYYY-MM-DD HH:MM:SS".
-pub fn hour_of(ts: &str) -> Option<u32> {
-    ts.get(11..13)?.parse().ok()
+/// The train type shown for a vehicle the vehicle table does not know.
+pub const UNKNOWN_VEHICLE_TYPE: &str = "other";
+
+pub fn station_by_id(stations: &[Station]) -> BTreeMap<&str, &Station> {
+    stations.iter().map(|station| (station.station_id.as_str(), station)).collect()
 }
 
-/// "YYYY-MM-DD HH" of a timestamp: the key that joins a departure to its weather hour.
-pub fn hour_key(ts: &str) -> Option<&str> {
-    ts.get(..13)
+/// Vehicle id -> train type ("IC", "S1", ...). Vehicles without a type are left out.
+pub fn vehicle_type_by_id(vehicles: &[Vehicle]) -> BTreeMap<&str, &str> {
+    vehicles
+        .iter()
+        .filter_map(|vehicle| Some((vehicle.vehicle_id.as_str(), vehicle.vehicle_type.as_deref()?)))
+        .collect()
 }
 
 /// Mean delay per station and hour, joined with that hour's precipitation.
 /// Points without a weather row, or without a measured precipitation value, are dropped.
-pub fn rain_points(deps: &[Departure], weather: &[WeatherHour]) -> Vec<RainPoint> {
-    let rain: BTreeMap<(&str, &str), f64> = weather
+pub fn rain_points(departures: &[Departure], weather: &[WeatherHour]) -> Vec<RainPoint> {
+    let rain_by_station_hour: BTreeMap<(&str, &str), f64> = weather
         .iter()
-        .filter_map(|w| Some(((w.station_id.as_str(), hour_key(&w.hour_utc)?), w.precipitation?)))
+        .filter_map(|row| Some(((row.station_id.as_str(), hour_key(&row.hour_utc)?), row.precipitation?)))
         .collect();
 
-    let by_cell = group(deps.iter().filter_map(|d| {
-        let key = (d.station_id.as_str(), hour_key(&d.scheduled_time_utc)?);
-        rain.contains_key(&key).then_some((key, d.delay_s? / 60.0))
+    let delays_by_station_hour = collect_by_key(departures.iter().filter_map(|departure| {
+        let station_hour = (departure.station_id.as_str(), hour_key(&departure.scheduled_time_utc)?);
+        rain_by_station_hour
+            .contains_key(&station_hour)
+            .then_some((station_hour, departure.delay_min()?))
     }));
 
-    by_cell
+    delays_by_station_hour
         .into_iter()
-        .map(|(key, delays)| RainPoint {
-            precipitation: rain[&key],
-            delay_min: round(delays.iter().sum::<f64>() / delays.len() as f64, 2),
-            n: delays.len() as u32,
+        .map(|(station_hour, delays_min)| RainPoint {
+            precipitation: rain_by_station_hour[&station_hour],
+            delay_min: round_to(delays_min.iter().sum::<f64>() / delays_min.len() as f64, 2),
+            n: delays_min.len() as u32,
         })
         .collect()
 }
 
-pub fn delays_min(deps: &[Departure]) -> Vec<f64> {
-    deps.iter().filter_map(|d| d.delay_s).map(|s| s / 60.0).collect()
-}
-
 /// Departures with station name, train type and weather attached. Missing parts become "other" or None.
 pub fn join_departures(
-    deps: &[Departure],
+    departures: &[Departure],
     stations: &[Station],
     vehicles: &[Vehicle],
     weather: &[WeatherHour],
-) -> Vec<DepartureOut> {
-    let names: BTreeMap<&str, &Station> = stations.iter().map(|s| (s.station_id.as_str(), s)).collect();
-    let kinds: BTreeMap<&str, &str> = vehicles
+) -> Vec<JoinedDeparture> {
+    let station_by_id = station_by_id(stations);
+    let vehicle_type_by_id = vehicle_type_by_id(vehicles);
+    let weather_by_station_hour: BTreeMap<(&str, &str), &WeatherHour> = weather
         .iter()
-        .filter_map(|v| Some((v.vehicle_id.as_str(), v.vehicle_type.as_deref()?)))
-        .collect();
-    let wx: BTreeMap<(&str, &str), &WeatherHour> = weather
-        .iter()
-        .filter_map(|w| Some(((w.station_id.as_str(), hour_key(&w.hour_utc)?), w)))
+        .filter_map(|row| Some(((row.station_id.as_str(), hour_key(&row.hour_utc)?), row)))
         .collect();
 
-    deps.iter()
-        .filter_map(|d| {
-            let w = wx.get(&(d.station_id.as_str(), hour_key(&d.scheduled_time_utc)?));
-            let st = names.get(d.station_id.as_str()).copied();
-            Some(DepartureOut {
-                station: st.map_or(d.station_id.as_str(), |s| s.name.as_str()).to_string(),
-                lat: st.and_then(|s| s.latitude),
-                lon: st.and_then(|s| s.longitude),
-                vehicle_type: kinds.get(d.vehicle_id.as_str()).copied().unwrap_or("other").to_string(),
-                time_utc: d.scheduled_time_utc.get(..16)?.to_string(),
-                delay_min: round(d.delay_s? / 60.0, 2),
-                canceled: d.canceled == Some(1),
-                occupancy: d.occupancy.clone(),
-                precip: w.and_then(|w| w.precipitation),
-                wind: w.and_then(|w| w.wind_speed_10m),
-                temp: w.and_then(|w| w.temperature_2m),
+    departures
+        .iter()
+        .filter_map(|departure| {
+            let weather = weather_by_station_hour
+                .get(&(departure.station_id.as_str(), hour_key(&departure.scheduled_time_utc)?));
+            let station = station_by_id.get(departure.station_id.as_str()).copied();
+            Some(JoinedDeparture {
+                station: station
+                    .map_or(departure.station_id.as_str(), |s| s.name.as_str())
+                    .to_string(),
+                lat: station.and_then(|s| s.latitude),
+                lon: station.and_then(|s| s.longitude),
+                vehicle_type: vehicle_type_by_id
+                    .get(departure.vehicle_id.as_str())
+                    .copied()
+                    .unwrap_or(UNKNOWN_VEHICLE_TYPE)
+                    .to_string(),
+                time_utc: minute_key(&departure.scheduled_time_utc)?.to_string(),
+                delay_min: round_to(departure.delay_min()?, 2),
+                canceled: departure.is_canceled(),
+                occupancy: departure.occupancy.clone(),
+                precip: weather.and_then(|w| w.precipitation),
+                wind: weather.and_then(|w| w.wind_speed_10m),
+                temp: weather.and_then(|w| w.temperature_2m),
             })
         })
         .collect()
@@ -84,7 +93,8 @@ pub fn join_departures(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::stats::stats;
+    use crate::stats::summarize_delays;
+    use crate::time::hour_of;
 
     fn dep(station: &str, vehicle: &str, time: &str, delay_s: f64) -> Departure {
         Departure {
@@ -104,9 +114,9 @@ mod tests {
             dep("a", "v2", "2026-12-17 16:40:00", 180.0),
             dep("a", "v3", "2026-12-17 17:05:00", 0.0),
         ];
-        let by_hour = group(deps.iter().filter_map(|d| Some((hour_of(&d.scheduled_time_utc)?, d.delay_s? / 60.0))));
+        let by_hour = collect_by_key(deps.iter().filter_map(|d| Some((hour_of(&d.scheduled_time_utc)?, d.delay_s? / 60.0))));
         assert_eq!(by_hour[&16], vec![1.0, 3.0]);
-        assert_eq!(stats(&by_hour[&16]).unwrap().mean_min, 2.0);
+        assert_eq!(summarize_delays(&by_hour[&16]).unwrap().mean_min, 2.0);
         assert_eq!(by_hour[&17], vec![0.0]);
     }
 
@@ -145,11 +155,5 @@ mod tests {
         assert_eq!((out[1].station.as_str(), out[1].vehicle_type.as_str(), out[1].precip), ("b", "other", None));
         assert_eq!(out[0].time_utc, "2026-12-17 16:10");
         assert_eq!((out[0].lat, out[0].lon, out[1].lat), (Some(50.8), Some(4.3), None));
-    }
-
-    #[test]
-    fn hour_is_read_from_the_timestamp() {
-        assert_eq!(hour_of("2026-12-17 16:44:00"), Some(16));
-        assert_eq!(hour_of("bad"), None);
     }
 }

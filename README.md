@@ -156,8 +156,9 @@ Errors are logged with the real cause and returned as a generic `internal error`
 │   │   ├── store.rs     the only code that reads S3
 │   │   ├── rows.rs      CSV row types
 │   │   ├── dto.rs       JSON types the page receives
-│   │   ├── stats.rs     percentiles, histogram and other pure math
+│   │   ├── stats.rs     percentiles, histogram and other pure math, with the named thresholds
 │   │   ├── join.rs      joins departures with stations, train types and weather
+│   │   ├── time.rs      cuts day, hour and minute out of the CSV timestamps
 │   │   └── routes/      URL paths and one file per group of endpoints
 │   └── tests/api.rs     router checks that need no AWS
 └── frontend/            React page
