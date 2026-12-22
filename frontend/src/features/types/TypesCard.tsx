@@ -19,7 +19,7 @@ export function TypesCard({ expanded = false }: { expanded?: boolean }) {
   const [metric, setMetric] = useState<Metric>("p90");
 
   const data = useMemo(() => applyFilters(deps, filters, ["types"]), [deps, filters]);
-  const rows = useMemo(() => [...typeRows(data, lateMin)].sort((a, b) => metricValue(b, metric) - metricValue(a, metric)), [data, lateMin, metric]);
+  const rows = useMemo(() => [...typeRows(data, lateMin)].sort((a, b) => Number(b.n >= MIN_N) - Number(a.n >= MIN_N) || metricValue(b, metric) - metricValue(a, metric)), [data, lateMin, metric]);
   const selected = filters.types;
 
   return (

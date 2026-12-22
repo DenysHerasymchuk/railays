@@ -31,6 +31,7 @@ export function HeatmapCard({ expanded = false }: { expanded?: boolean }) {
     return { rows, cols, byKey, max: Math.max(...cells.map((c) => c.avg_delay_min), 0.1) };
   }, [cells]);
 
+  const rowH = expanded ? "h-10" : "h-6";
   const limit = expanded ? Infinity : 10;
   const selectedOf = (dim: Dim) => filters[DIM_KEY[dim]].map((x) => (dim === "hour" ? pad(Number(x)) : String(x)));
   const rowSelected = selectedOf(rowDim);
@@ -97,14 +98,14 @@ export function HeatmapCard({ expanded = false }: { expanded?: boolean }) {
                             pick(colDim, col);
                           }}
                           aria-label={`${row}, ${col}: mean ${cell.avg_delay_min} min, ${cell.n} departures`}
-                          className="block h-6 w-full min-w-5 cursor-pointer rounded-sm"
+                          className={cx("block w-full min-w-5 cursor-pointer rounded-sm", rowH)}
                           style={{
                             background: `color-mix(in oklab, var(--chart-delay) ${Math.round(12 + 88 * Math.min(Math.max(cell.avg_delay_min, 0) / grid.max, 1))}%, transparent)`,
                             opacity: any && !picked ? 0.35 : cell.n < MIN_CELL_N ? 0.5 : 1,
                           }}
                         />
                       ) : (
-                        <div className="h-6 rounded-sm bg-secondary" />
+                        <div className={cx("rounded-sm bg-secondary", rowH)} />
                       )}
                     </td>
                   );

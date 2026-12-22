@@ -88,7 +88,7 @@ export function dayStory(days: DayRow[]): Story {
     const d = days[0];
     return {
       headline: `One day so far: median ${min(d.median_min)}, mean ${min(d.mean_min)}, from ${d.n} departures.`,
-      body: `A trend needs two days. The shaded band on the chart will run from the median to the 90th percentile of each day, which is ${min(d.p90_min)} today.`,
+      body: `A trend needs two days. The 90th percentile today is ${min(d.p90_min)}.`,
     };
   }
   const first = days[0];
@@ -96,7 +96,7 @@ export function dayStory(days: DayRow[]): Story {
   const diff = round1(last.median_min - first.median_min);
   return {
     headline: `The daily median went from ${min(first.median_min)} to ${min(last.median_min)}, a change of ${diff > 0 ? "+" : ""}${diff} min.`,
-    body: `${days.length} days from ${first.day} to ${last.day}, ${days.reduce((a, d) => a + d.n, 0)} departures in total. The shaded band is median to 90th percentile.`,
+    body: `${days.length} days from ${first.day} to ${last.day}, ${days.reduce((a, d) => a + d.n, 0)} departures in total.`,
   };
 }
 

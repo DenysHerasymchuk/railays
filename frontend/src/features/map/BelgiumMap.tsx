@@ -21,7 +21,7 @@ const project = (lon: number, lat: number): [number, number] => [10 + (lon - 2.4
 const OUTLINE = BELGIUM.map(([lon, lat], i) => `${i ? "L" : "M"}${project(lon, lat).map((v) => v.toFixed(1)).join(",")}`).join("") + "Z";
 
 const shortName = (station: string): string => station.split("/")[0];
-const radius = (departures: number): number => 6 + 1.6 * Math.sqrt(departures);
+const radius = (departures: number): number => 5 + 0.7 * Math.sqrt(departures);
 const fill = (value: number, max: number): string => `color-mix(in oklab, var(--chart-delay) ${Math.round(18 + 82 * Math.max(0, Math.min(value / max, 1)))}%, transparent)`;
 
 type BelgiumMapProps = {

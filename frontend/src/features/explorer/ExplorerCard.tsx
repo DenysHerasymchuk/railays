@@ -20,7 +20,7 @@ export function ExplorerCard({ expanded = true }: { expanded?: boolean }) {
   return (
     <ChartCard
       title="Explorer"
-      story={{ headline: `${measureLabel} by ${dimLabel}, for the departures in view.`, body: "Change the grouping or the measure to see a different cut of the same departures." }}
+      story={{ headline: `${measureLabel[0].toUpperCase()}${measureLabel.slice(1)} by ${dimLabel}, for the departures in view.`, body: "Change the grouping or the measure to see a different cut of the same departures." }}
       controls={
         <>
           <Segmented label="Group by" options={EXPLORE_DIMS} value={dim} onChange={setDim} />

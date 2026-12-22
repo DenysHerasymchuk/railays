@@ -33,6 +33,7 @@ export function DistributionCard({ expanded = false }: { expanded?: boolean }) {
         <>
           <Segmented label="Bin width" options={BINS} value={bin} onChange={setBin} />
           <Segmented label="Y axis" options={SCALES} value={scale} onChange={setScale} />
+          <span className="text-xs text-tertiary">Dashed line: median</span>
           {cut && <span className="text-xs text-tertiary">First bar cut at {Math.ceil(rest * 1.25)} (really {biggest.toLocaleString("en")})</span>}
         </>
       }
@@ -55,7 +56,7 @@ export function DistributionCard({ expanded = false }: { expanded?: boolean }) {
           />
           {filtered && <Area dataKey="all" type="stepAfter" stroke="none" fill="var(--chart-mark-dim)" isAnimationActive={false} />}
           <Bar dataKey="count" fill="var(--chart-delay)" radius={[3, 3, 0, 0]} minPointSize={2} />
-          {summaryView && <ReferenceLine x={binStart(summaryView.median_min, bin)} stroke="var(--chart-rain)" strokeDasharray="4 3" label={{ value: "median", position: "insideTopRight", fill: "var(--chart-axis)", fontSize: 12 }} />}
+          {summaryView && <ReferenceLine x={binStart(summaryView.median_min, bin)} stroke="var(--chart-rain)" strokeDasharray="4 3" />}
         </ComposedChart>
       </ResponsiveContainer>
     </ChartCard>
