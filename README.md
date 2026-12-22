@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.png" alt="Mascot: a baby rain cloud peeking out of a corner" width="160">
+  <img src="docs/logo.png" alt="Mascot: a baby rain cloud peeking out of a corner" width="320">
 </p>
 
 <p align="center">
@@ -17,14 +17,6 @@
 </p>
 
 Interactive slide deck about train delays in Belgium. A Rust API reads the exported delay and weather data from S3, and a React page lets you filter it, click through it and draw your own charts.
-
-## <img src="https://api.iconify.design/octicon/workflow-24.svg?color=%232F81F7" width="22" height="22" alt="Architecture"> Architecture
-
-<p align="center">
-  <img src="docs/architecture.png" alt="Architecture: iRail, De Lijn and Open-Meteo are polled into S3, cleaned and curated, loaded into MySQL and exported again; the API in this repository reads the exported files" width="100%">
-</p>
-
-The collection, cleaning and database steps run on AWS. This repository is the last step: the API reads the CSV files in `export/` and the page draws them.
 
 ## <img src="https://api.iconify.design/octicon/rocket-24.svg?color=%232F81F7" width="22" height="22" alt="Rocket"> Getting started
 
@@ -170,7 +162,17 @@ Errors are logged with the real cause and returned as a generic `internal error`
         └── api.ts       fetch helper
 ```
 
-## <img src="https://api.iconify.design/octicon/cloud-24.svg?color=%232F81F7" width="22" height="22" alt="Cloud"> Deploying to AWS
+## <img src="https://api.iconify.design/octicon/cloud-24.svg?color=%232F81F7" width="22" height="22" alt="Cloud"> AWS
+
+### 🏗️ Architecture
+
+The collection, cleaning and database steps run on AWS. This repository is the last step: the API reads the CSV files in `export/` and the page draws them. Click the picture to open it full size.
+
+<p align="center">
+  <a href="docs/architecture.png"><img src="docs/architecture.png" alt="Architecture: iRail, De Lijn and Open-Meteo are polled into S3, cleaned and curated, loaded into MySQL and exported again; the API in this repository reads the exported files" width="100%"></a>
+</p>
+
+### ☁️ Deploying
 
 Not deployed yet. The plan is a Lambda with a Function URL for the API (the same binary starts as a Lambda when `AWS_LAMBDA_RUNTIME_API` is set) and a separate public S3 bucket for the built page, with `VITE_API_URL` pointing at the Function URL. The data bucket stays private. Those two deploy scripts are not written.
 
