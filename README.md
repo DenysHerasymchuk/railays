@@ -1,6 +1,8 @@
 <p align="center">
-  <img src="docs/logo.png" alt="Mascot: a baby rain cloud peeking out of a corner" width="320">
+  <img src="docs/logo.png" alt="Mascot: a baby rain cloud peeking out of a corner" width="240">
 </p>
+
+<h1 align="center">railays</h1>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white" alt="Rust">
@@ -141,7 +143,8 @@ Errors are logged with the real cause and returned as a generic `internal error`
 ├── docker-compose.yml   API on :3000, page on :8080
 ├── .env.example         BUCKET for Docker Compose
 ├── docs/
-│   └── architecture.png
+│   ├── architecture-*.png   the four architecture pictures
+│   └── logo.png
 ├── backend/             Rust API (axum), runs locally, in Docker or as a Lambda
 │   ├── Cargo.toml
 │   ├── Dockerfile
@@ -166,10 +169,30 @@ Errors are logged with the real cause and returned as a generic `internal error`
 
 ### 🏗️ Architecture
 
-The collection, cleaning and database steps run on AWS. This repository is the last step: the API reads the CSV files in `export/` and the page draws them. Click the picture to open it full size.
+The collection, cleaning and database steps run on AWS. This repository is the last step: the API reads the CSV files in `export/` and the page draws them. The picture is split into four parts, in the order the data travels.
+
+**Collect.** EventBridge starts the ingest Lambdas every 15 minutes. They pull iRail, De Lijn and Open-Meteo into `raw/` and park failed polls in a dead-letter queue.
 
 <p align="center">
-  <a href="docs/architecture.png"><img src="docs/architecture.png" alt="Architecture: iRail, De Lijn and Open-Meteo are polled into S3, cleaned and curated, loaded into MySQL and exported again; the API in this repository reads the exported files" width="100%"></a>
+  <img src="docs/architecture-collect.png" alt="EventBridge starts three ingest Lambdas that copy iRail, De Lijn and Open-Meteo into the raw bucket; failed polls go to an SQS dead-letter queue" width="100%">
+</p>
+
+**Clean and curate.** `clean_data` turns the raw JSON into typed Parquet in `trusted/` and sets bad rows aside in `rejected/`. Athena joins delays and weather into `curated/`, and a Glue crawler keeps the table list up to date.
+
+<p align="center">
+  <img src="docs/architecture-clean.png" alt="clean_data writes trusted and rejected files, Athena builds curated, a Glue crawler fills the data catalog" width="100%">
+</p>
+
+**Load and serve.** Step Functions runs the daily pipeline: `load_mysql` fills RDS, `db_export` writes CSV files to `export/`, and the Rust API in this repository reads them for the React page.
+
+<p align="center">
+  <img src="docs/architecture-serve.png" alt="Step Functions starts load_mysql and db_export; curated data goes to RDS MySQL and then to export CSV files, which the Rust API serves to the React page" width="100%">
+</p>
+
+**Around the pipeline.** Local tools read the same data, and a few services watch over the whole thing.
+
+<p align="center">
+  <img src="docs/architecture-around.png" alt="MySQL Workbench, matplotlib and Neo4j on a laptop; CloudWatch, SNS, SSM, an IAM role and a security group for operations and security" width="100%">
 </p>
 
 ### ☁️ Deploying
@@ -186,6 +209,6 @@ Known limits:
 
 | Read this | For |
 | :-------- | :-- |
-| [Architecture](docs/architecture.png) | Data flow from the three sources to S3, MySQL and this website |
+| [Architecture pictures](docs/) | Data flow from the three sources to S3, MySQL and this website |
 | [API](#api) | Endpoints and what they return |
 | [docker-compose.yml](docker-compose.yml) | The two services, their ports and environment |
