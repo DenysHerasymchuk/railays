@@ -1,4 +1,3 @@
-//! Router checks that need no AWS access: /api/health never touches S3.
 
 use aws_sdk_s3::{config::Region, Client, Config};
 use axum::{

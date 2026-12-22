@@ -1,4 +1,3 @@
-//! Joins between departures, stations, vehicles and weather.
 
 use std::collections::BTreeMap;
 
@@ -7,14 +6,12 @@ use crate::rows::{Departure, Station, Vehicle, WeatherHour};
 use crate::stats::{collect_by_key, round_to};
 use crate::time::{hour_key, minute_key};
 
-/// The train type shown for a vehicle the vehicle table does not know.
 pub const UNKNOWN_VEHICLE_TYPE: &str = "other";
 
 pub fn station_by_id(stations: &[Station]) -> BTreeMap<&str, &Station> {
     stations.iter().map(|station| (station.station_id.as_str(), station)).collect()
 }
 
-/// Vehicle id -> train type ("IC", "S1", ...). Vehicles without a type are left out.
 pub fn vehicle_type_by_id(vehicles: &[Vehicle]) -> BTreeMap<&str, &str> {
     vehicles
         .iter()
@@ -22,8 +19,6 @@ pub fn vehicle_type_by_id(vehicles: &[Vehicle]) -> BTreeMap<&str, &str> {
         .collect()
 }
 
-/// Mean delay per station and hour, joined with that hour's precipitation.
-/// Points without a weather row, or without a measured precipitation value, are dropped.
 pub fn rain_points(departures: &[Departure], weather: &[WeatherHour]) -> Vec<RainPoint> {
     let rain_by_station_hour: BTreeMap<(&str, &str), f64> = weather
         .iter()
@@ -47,7 +42,6 @@ pub fn rain_points(departures: &[Departure], weather: &[WeatherHour]) -> Vec<Rai
         .collect()
 }
 
-/// Departures with station name, train type and weather attached. Missing parts become "other" or None.
 pub fn join_departures(
     departures: &[Departure],
     stations: &[Station],
@@ -125,7 +119,7 @@ mod tests {
         let deps = vec![
             dep("a", "v1", "2026-12-17 16:10:00", 60.0),
             dep("a", "v2", "2026-12-17 16:40:00", 180.0),
-            dep("b", "v3", "2026-12-17 16:10:00", 0.0), // no weather row for station b
+            dep("b", "v3", "2026-12-17 16:10:00", 0.0),
         ];
         let weather = vec![WeatherHour {
             station_id: "a".into(),

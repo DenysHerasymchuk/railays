@@ -1,4 +1,3 @@
-// Run with: node --test src/routes/paths.test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PATHS, SECTION_PATHS } from "./paths.ts";

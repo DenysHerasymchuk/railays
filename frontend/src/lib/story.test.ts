@@ -1,4 +1,3 @@
-// Run with: node --test src/story.test.ts   (Node 24 runs TypeScript directly)
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { binStart, crossTab, explore, histogram, hourRows, percentile, rainPoints, stationRows, stats, typeRows } from "./agg.ts";

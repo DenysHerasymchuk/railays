@@ -1,4 +1,3 @@
-//! Pre-aggregated series, one endpoint per chart. Delays are in minutes; hours and days are UTC.
 
 use std::collections::BTreeMap;
 
@@ -12,7 +11,6 @@ use crate::stats::{collect_by_key, histogram, pct, summarize_by_key, summarize_d
 use crate::store::{latest_csv, AppState, DEPARTURES, STATIONS, VEHICLES, WEATHER_HOURS};
 use crate::time::{day_key, hour_of};
 
-/// GET /api/delay-by-hour: delay statistics and cancellations for each hour of the day.
 pub async fn delay_by_hour(State(state): State<AppState>) -> ApiResult<Vec<HourRow>> {
     let departures: Vec<Departure> = latest_csv(&state, DEPARTURES).await?;
 
@@ -37,7 +35,6 @@ pub async fn delay_by_hour(State(state): State<AppState>) -> ApiResult<Vec<HourR
     Ok(Json(rows))
 }
 
-/// GET /api/delay-per-day: delay statistics for each calendar day.
 pub async fn delay_per_day(State(state): State<AppState>) -> ApiResult<Vec<DayRow>> {
     let departures: Vec<Departure> = latest_csv(&state, DEPARTURES).await?;
     let delays = departures
@@ -50,7 +47,6 @@ pub async fn delay_per_day(State(state): State<AppState>) -> ApiResult<Vec<DayRo
     Ok(Json(rows))
 }
 
-/// GET /api/delay-by-type: delay statistics and the share of late departures for each train type.
 pub async fn delay_by_type(State(state): State<AppState>) -> ApiResult<Vec<TypeRow>> {
     let departures: Vec<Departure> = latest_csv(&state, DEPARTURES).await?;
     let vehicles: Vec<Vehicle> = latest_csv(&state, VEHICLES).await?;
@@ -76,21 +72,18 @@ pub async fn delay_by_type(State(state): State<AppState>) -> ApiResult<Vec<TypeR
     Ok(Json(rows))
 }
 
-/// GET /api/rain-vs-delay: mean delay against rainfall, one point per station and hour.
 pub async fn rain_vs_delay(State(state): State<AppState>) -> ApiResult<Vec<RainPoint>> {
     let departures: Vec<Departure> = latest_csv(&state, DEPARTURES).await?;
     let weather: Vec<WeatherHour> = latest_csv(&state, WEATHER_HOURS).await?;
     Ok(Json(rain_points(&departures, &weather)))
 }
 
-/// GET /api/delay-distribution: departures per whole minute of delay.
 pub async fn delay_distribution(State(state): State<AppState>) -> ApiResult<Vec<Bin>> {
     let departures: Vec<Departure> = latest_csv(&state, DEPARTURES).await?;
     let delays_s: Vec<f64> = departures.iter().filter_map(|d| d.delay_s).collect();
     Ok(Json(histogram(&delays_s)))
 }
 
-/// GET /api/delay-heatmap: mean delay for each station and hour of the day.
 pub async fn delay_heatmap(State(state): State<AppState>) -> ApiResult<Vec<HeatmapCell>> {
     let departures: Vec<Departure> = latest_csv(&state, DEPARTURES).await?;
     let stations: Vec<Station> = latest_csv(&state, STATIONS).await?;

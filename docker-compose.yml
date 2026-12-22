@@ -1,5 +1,3 @@
-# Starts the API on http://127.0.0.1:3000 and the page on http://127.0.0.1:8080.
-# Put BUCKET in a .env file next to this one (see .env.example), then: docker compose up --build
 services:
   backend:
     build: ./backend
@@ -8,10 +6,7 @@ services:
       AWS_REGION: us-east-1
       BIND_ADDR: 0.0.0.0:3000
     volumes:
-      # Credentials are read when the API starts. Restart the service after you refresh them.
       - ${HOME}/.aws:/root/.aws:ro
-    # On SELinux systems (Fedora, RHEL) a container may not read files from your home folder. This lets
-    # this one container read the mounted ~/.aws without relabeling it. Harmless elsewhere.
     security_opt:
       - label=disable
     ports:

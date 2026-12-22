@@ -1,4 +1,3 @@
-//! Runs the API as a Lambda behind a Function URL on AWS, or as a local server for development.
 
 use aws_sdk_s3::Client;
 use delay_api::{config::Config, routes::router, store::AppState};
@@ -9,7 +8,6 @@ async fn main() -> Result<(), lambda_http::Error> {
     let aws = aws_config::load_defaults(aws_config::BehaviorVersion::latest()).await;
     let app = router(AppState { s3: Client::new(&aws), bucket: config.bucket });
 
-    // Lambda sets this variable; without it we are on a laptop
     if std::env::var("AWS_LAMBDA_RUNTIME_API").is_ok() {
         lambda_http::run(app).await
     } else {

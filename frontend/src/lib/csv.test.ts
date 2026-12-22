@@ -1,4 +1,3 @@
-// Run with: node --test src/lib/csv.test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { toCsv } from "./csv.ts";

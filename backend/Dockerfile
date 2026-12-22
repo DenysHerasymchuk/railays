@@ -1,6 +1,5 @@
 FROM rust:1 AS build
 WORKDIR /app
-# Two build jobs keep memory use low on a laptop.
 ENV CARGO_BUILD_JOBS=2
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src

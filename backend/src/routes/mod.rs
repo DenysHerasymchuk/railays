@@ -1,4 +1,3 @@
-//! URL paths and the layers every response passes through.
 
 mod charts;
 mod departures;
@@ -21,9 +20,7 @@ async fn health() -> &'static str {
 }
 
 pub fn router(state: AppState) -> Router {
-    // shortcut: any origin may read, because the data is public and read-only; limit it to the site's origin if it ever holds personal data
     let cors = CorsLayer::new().allow_origin(Any).allow_methods([Method::GET]);
-    // The export changes once a day, so a minute of caching is safe and spares S3.
     let cache = SetResponseHeaderLayer::overriding(CACHE_CONTROL, HeaderValue::from_static("public, max-age=60"));
 
     Router::new()

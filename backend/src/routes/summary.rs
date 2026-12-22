@@ -1,4 +1,3 @@
-//! Headline numbers over every departure.
 
 use std::collections::BTreeSet;
 
@@ -11,7 +10,6 @@ use crate::stats::{pct, percentile, round_to, summarize_delays, LATE_MINUTES, ON
 use crate::store::{latest_csv, AppState, DEPARTURES};
 use crate::time::day_key;
 
-/// GET /api/summary: delay statistics, share on time, share late, cancellations, and the period covered.
 pub async fn summary(State(state): State<AppState>) -> ApiResult<Summary> {
     let departures: Vec<Departure> = latest_csv(&state, DEPARTURES).await?;
 

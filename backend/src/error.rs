@@ -1,4 +1,3 @@
-//! One error type for every handler. The client gets a short message; the real cause goes to the log.
 
 use axum::{
     http::StatusCode,
@@ -14,7 +13,6 @@ pub enum ApiError {
 pub type ApiResult<T> = Result<Json<T>, ApiError>;
 
 impl ApiError {
-    /// Logs the real error and keeps it from the client, so bucket names and AWS details stay private.
     pub fn internal<E: std::fmt::Display>(e: E) -> Self {
         eprintln!("api error: {e}");
         Self::Internal
