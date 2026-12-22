@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="docs/logo.png" alt="Mascot: a baby rain cloud peeking out of a corner" width="160">
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/axum-0.8-000000?logo=rust&logoColor=white" alt="axum 0.8">
   <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
