@@ -1,0 +1,59 @@
+# Manual deploy to AWS: Actions tab, "Deploy", "Run workflow".
+# It never runs by itself, because the AWS Academy lab credentials expire after every session.
+# Before each run, paste the current lab credentials into these repository secrets:
+#   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+  AWS_DEFAULT_REGION: us-east-1
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Rust API for Lambda
+        run: |
+          docker build -f backend/Dockerfile.lambda --target export --output type=local,dest=out backend
+          chmod +x out/bootstrap
+          (cd out && zip -q ../api.zip bootstrap)
+      - name: Update the delay-api function
+        run: |
+          aws lambda update-function-code --function-name delay-api --zip-file fileb://api.zip > /dev/null
+          aws lambda wait function-updated --function-name delay-api
+
+  web:
+    needs: api
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install -g pnpm@12.23.0
+      - name: Find the API address and the website bucket
+        run: |
+          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+          echo "::add-mask::$ACCOUNT"
+          API_URL=$(aws lambda get-function-url-config --function-name delay-api --query FunctionUrl --output text)
+          echo "API_URL=${API_URL%/}" >> "$GITHUB_ENV"
+          echo "WEB=de-web-$ACCOUNT-us-east-1" >> "$GITHUB_ENV"
+      - name: Build the site
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile --allow-build=esbuild
+          VITE_API_URL="$API_URL" pnpm build
+      - name: Upload to S3
+        working-directory: frontend
+        run: |
+          aws s3 sync dist/ "s3://$WEB/" --delete --cache-control "public,max-age=300" > /dev/null
+          # one copy of index.html per route, so a reload on /map answers 200 and not 404
+          for route in delays time-of-day train-types weather map stations explorer; do
+            aws s3 cp dist/index.html "s3://$WEB/$route" --content-type text/html --cache-control "public,max-age=300" > /dev/null
+          done
